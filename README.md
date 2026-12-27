@@ -15,7 +15,7 @@ My chips, boards and research as things you can take apart in the browser. The p
 | Section | What you can do |
 |---|---|
 | **Opening** | Watch a 16-bit ALU build up layer by layer, then pull its metal layers apart |
-| **OpenLEC** | Break a logic gate and see the equivalence check fail |
+| **OpenLEC** | Check your own Verilog with the real OpenLEC, running in your browser |
 | **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
 | **Circuits** | Compare five designs on one power scale and filter a noisy heartbeat |
 | **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
@@ -30,6 +30,9 @@ flowchart LR
     L --> V[viewer.js]
     B --> V
     V --> M[main.js]
+    O[OpenLEC wheel, Pyodide, Yosys] --> W[lec-worker.js]
+    W --> E[lec.js]
+    E --> P
     S[bench.js] --> P[index.html]
     M --> P
 ```
@@ -47,8 +50,23 @@ There is no framework and no build step. Every shade is a fill pattern between t
 | `viewer.js` | A small 3D viewer built on three.js |
 | `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
 | `bench.js` | The heartbeat filter and the memory elements |
+| `lec.js`, `lec-worker.js` | The Verilog editors, and the worker that runs OpenLEC |
+| `openlec-0.2.1-py3-none-any.whl` | The OpenLEC package, built from its `main` branch |
 | `layouts.js`, `chips.js` | Layout shapes and layers |
 | `boards.js`, `parts3d.js` | Board geometry and part shapes |
+
+</details>
+
+<details>
+<summary><b>How OpenLEC runs in a browser</b></summary>
+
+<br>
+
+[OpenLEC](https://github.com/agneya-na/OpenLEC) is a Python package that writes Yosys scripts and reads the results. Here, Python runs through Pyodide and Yosys runs through YoWASP, both compiled to WebAssembly. A small bridge in `lec-worker.js` hands each script to Yosys inside the same tab. The proof steps are OpenLEC's own code, unchanged.
+
+- Nothing is uploaded. The Verilog stays in the tab.
+- The engine loads only after you press **Check equivalence**.
+- It needs a browser from 2025 or later.
 
 </details>
 
@@ -76,6 +94,9 @@ Then open <http://localhost:8000>.
 ## Credits
 
 - [three.js](https://threejs.org/), MIT License
+- [Yosys](https://github.com/YosysHQ/yosys) through [YoWASP](https://yowasp.org/), ISC License
+- [Pyodide](https://pyodide.org/), Mozilla Public License 2.0
+- [Pydantic](https://github.com/pydantic/pydantic), MIT License
 - [Archivo](https://fonts.google.com/specimen/Archivo) by Omnibus-Type, SIL Open Font License
 - Some part shapes come from the [KiCad 3D model library](https://github.com/KiCad/kicad-packages3D), CC BY-SA 4.0
 - The Twilight lamp was a team project of three

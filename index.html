@@ -132,6 +132,30 @@ nav a[aria-current=true]{border-color:var(--c)}
 .verdict strong{font-size:clamp(24px,3vw,36px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.1}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 64px;margin-top:56px}
 .facts b{display:block;font-weight:500;font-size:19px;margin-bottom:6px}
+.lab{margin-top:56px;border:1px solid #000}
+.lab .intro{padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end}
+.lab .intro h3{font-size:clamp(26px,3vw,40px);line-height:1.05;letter-spacing:-.02em}
+.lab .row{display:flex;flex-wrap:wrap;gap:8px}
+.lab .bar{padding:0 24px 24px}
+.lab .code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#000;color:#fff}
+.lab .code>div+div{border-left:1px solid #fff}
+.lab .code label{display:block;padding:16px 24px 0;font-size:17px}
+.lab textarea{display:block;width:100%;height:380px;resize:vertical;border:0;border-radius:0;margin:0;padding:12px 24px 24px;background:#000;color:#fff;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;caret-color:var(--yellow)}
+.lab textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+.lab .run{padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
+.lab .run .field{display:flex;gap:10px;align-items:center}
+.lab .run input[type=text]{width:7em;min-height:44px;border:1px solid #000;border-radius:0;padding:8px 10px;background:#fff}
+.lab .run input[type=checkbox]{width:22px;height:22px;accent-color:#000;margin:0}
+.lab #lecRun{margin-left:auto;background:var(--yellow);border-color:#000;font-weight:500;padding-inline:28px;min-height:52px}
+.lab .out{border-top:1px solid #000;padding:24px;background:linear-gradient(var(--fill,#fff),var(--fill,#fff)) no-repeat 0 0/var(--part,100%) 100%}
+.lab .out strong{display:block;font-size:clamp(24px,3vw,36px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.1;max-width:26em;overflow-wrap:anywhere;text-wrap:balance}
+.lab .out p{margin-top:10px}
+.lab .cex{overflow-x:auto;border-top:1px solid #000}
+.lab .cex table{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums;min-width:100%}
+.lab .cex th,.lab .cex td{text-align:left;font-weight:400;padding:10px 24px;border-bottom:1px solid #000;white-space:nowrap}
+.lab .cex tr:last-child>*{border-bottom:0}
+.lab .cex td.bad{background:var(--red)}
+@media(max-width:900px){.lab textarea{font-size:16px;height:260px}.lab .intro,.lab .code{grid-template-columns:minmax(0,1fr)}.lab .code>div+div{border-left:0;border-top:1px solid #fff}.lab #lecRun{margin-left:0;width:100%}}
 @media(max-width:900px){#spec{max-width:190px}#openlec .top,.toy,.facts{grid-template-columns:minmax(0,1fr)}.toy>div+div{border-left:0;border-top:1px solid #000}}
 </style>
 <section class="sec wrap" id="openlec">
@@ -145,10 +169,28 @@ nav a[aria-current=true]{border-color:var(--c)}
     <div><h3>Every input, compared</h3><table><thead><tr><th>a</th><th>b</th><th>Wrote</th><th>Built</th></tr></thead><tbody id="truth"></tbody></table></div>
     <div class="verdict"><strong id="verdict" aria-live="polite"></strong><button id="fix">Repair all gates</button></div>
   </div>
+  <div class="lab" id="lab">
+    <div class="intro">
+      <h3>Now run the real OpenLEC on your own Verilog</h3>
+      <p>This is the same code as on GitHub, running inside this page. Your code never leaves your browser. The first run downloads about 25 MB.</p>
+    </div>
+    <div class="row bar" id="lecPick" role="group" aria-label="Examples"></div>
+    <div class="code">
+      <div><label for="lecA">Golden design</label><textarea id="lecA" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div><label for="lecB">Revised design</label><textarea id="lecB" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+    </div>
+    <div class="run">
+      <div class="field"><label for="lecRst">Reset input</label><input type="text" id="lecRst" placeholder="none" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+      <div class="field"><input type="checkbox" id="lecLow"><label for="lecLow">Resets when 0</label></div>
+      <button id="lecRun">Check equivalence</button>
+    </div>
+    <div class="out" id="lecOut" hidden><div aria-live="polite"><strong id="lecSay"></strong></div><p id="lecMore"></p></div>
+    <div class="cex" id="lecCex" hidden></div>
+  </div>
   <div class="facts">
     <p><b>Proof, not simulation</b>Four rows are easy to list. Real designs are not, so OpenLEC hands the question to a SAT solver, which covers every input at once.</p>
     <p><b>Low-power aware</b>It reads IEEE 1801 UPF files and checks power domains, isolation, retention and supply intent.</p>
-    <p><b>Tested in the open</b>68 passing tests across Python 3.10 to 3.13 and two Yosys versions. Optimization gated by equivalence checks is in progress.</p>
+    <p><b>Tested in the open</b>More than 260 tests run on every change, across Python 3.10 to 3.13 and two Yosys versions. Optimization gated by equivalence checks is in progress.</p>
   </div>
 </section>
 
@@ -436,5 +478,6 @@ nav a[aria-current=true]{border-color:var(--c)}
 <script src="viewer.js"></script>
 <script src="main.js"></script>
 <script src="bench.js"></script>
+<script src="lec.js"></script>
 </body>
 </html>
