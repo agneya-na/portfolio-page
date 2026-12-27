@@ -1,80 +1,85 @@
-# Portfolio Page
+# Vansh Kasera: Portfolio
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css&logoColor=white)
-![First project](https://img.shields.io/badge/first-web%20project-40408d)
+[![Live site](https://img.shields.io/badge/live-GitHub%20Pages-222222?logo=github)](https://agneya-na.github.io/portfolio-page/)
+![JavaScript](https://img.shields.io/badge/JavaScript-no%20framework-F7DF1E?logo=javascript&logoColor=black)
+![three.js](https://img.shields.io/badge/three.js-r128-000000?logo=threedotjs)
 
-A single-page personal portfolio in plain HTML and CSS. It was my first web development project, built in October 2024 while I was starting out in Electronics and Communication Engineering.
+My chips, boards and research as things you can take apart in the browser. The page is black and white. Colour belongs to the parts you can touch.
 
-**Jump to:** [Sections](#sections) · [Design](#design) · [Run it](#run-it) · [Make it yours](#make-it-yours) · [Next steps](#next-steps)
+### [Open the site →](https://agneya-na.github.io/portfolio-page/)
 
-## Sections
+[![A 3D view of my 16-bit ALU layout beside my name](card.png)](https://agneya-na.github.io/portfolio-page/)
+
+## Things to try
+
+| Section | What you can do |
+|---|---|
+| **Opening** | Watch a 16-bit ALU build up layer by layer, then pull its metal layers apart |
+| **OpenLEC** | Break a logic gate and see the equivalence check fail |
+| **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
+| **Circuits** | Compare five designs on one power scale and filter a noisy heartbeat |
+| **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
+| **Research** | Land ammonia on a gas sensor and watch a memtranstor draw a butterfly |
+
+## How it is built
 
 ```mermaid
 flowchart LR
-    N[Navbar] --> H[Hero] --> A[About] --> S[Skills] --> P[Projects] --> C[Contact] --> F[Footer]
+    A[Layout screenshots] -->|traced by layer| L[layouts.js, chips.js]
+    K[KiCad boards] -->|tracks, pads, parts| B[boards.js, parts3d.js]
+    L --> V[viewer.js]
+    B --> V
+    V --> M[main.js]
+    S[bench.js] --> P[index.html]
+    M --> P
 ```
 
-| Section | What it shows |
+There is no framework and no build step. Every shade is a fill pattern between two flat colours, the way a layout editor tells its layers apart.
+
+<details>
+<summary><b>Files</b></summary>
+
+<br>
+
+| File | What it holds |
 |---|---|
-| Hero | Name and title |
-| About | Short introduction |
-| Skills | Python, C++, HTML, CSS, SQL and MongoDB |
-| Projects | Project write-up |
-| Contact | Email and LinkedIn |
+| `index.html` | Page content and styles |
+| `viewer.js` | A small 3D viewer built on three.js |
+| `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
+| `bench.js` | The heartbeat filter and the memory elements |
+| `layouts.js`, `chips.js` | Layout shapes and layers |
+| `boards.js`, `parts3d.js` | Board geometry and part shapes |
 
-## Design
+</details>
 
-| Use | Colour |
-|---|---|
-| Page background | `#08010e` |
-| Hero section | `#40408d` |
-| Text | `#ffffff` |
+<details>
+<summary><b>How the pieces were checked</b></summary>
 
-The layout is centred, with a flexbox navigation bar and Arial as the main typeface.
+<br>
 
-## Run it
+- The page's ALU gives the same results as `alu_16bit.v` on 420 test cases.
+- The lamp uses the equations from the Twilight firmware, and its times match the project report.
+- The numbers for the 4-bit ALU come from its Genus and Innovus reports.
+
+</details>
+
+## Run it locally
 
 ```bash
 git clone https://github.com/agneya-na/portfolio-page.git
 cd portfolio-page
+python3 -m http.server
 ```
 
-Open `index.html` in a browser. There is nothing to install.
+Then open <http://localhost:8000>.
 
-<details>
-<summary><b>Project files</b></summary>
+## Credits
 
-<br>
+- [three.js](https://threejs.org/), MIT License
+- [Archivo](https://fonts.google.com/specimen/Archivo) by Omnibus-Type, SIL Open Font License
+- Some part shapes come from the [KiCad 3D model library](https://github.com/KiCad/kicad-packages3D), CC BY-SA 4.0
+- The Twilight lamp was a team project of three
 
-```text
-portfolio-page/
-├── index.html    page content
-└── style.css     colours, spacing and layout
-```
+## Contact
 
-</details>
-
-## Make it yours
-
-<details>
-<summary><b>Three quick edits</b></summary>
-
-<br>
-
-1. Change the name and title in the `#hero` section of `index.html`.
-2. Replace the list items in the `#skills` section with your own.
-3. Change the `#hero` background colour in `style.css`.
-
-</details>
-
-## Next steps
-
-- [ ] Make the navbar links jump to their sections (`href="#skills"` instead of `href="skills"`)
-- [ ] Open the email link in a mail app with `mailto:`
-- [ ] Add more projects, with links
-- [ ] Improve the layout on small screens
-
-## Author
-
-**Vansh Kasera** · [@agneya-na](https://github.com/agneya-na)
+**Vansh Kasera** · [kasera.vansh.943@gmail.com](mailto:kasera.vansh.943@gmail.com) · [LinkedIn](https://www.linkedin.com/in/kaseravansh) · [@agneya-na](https://github.com/agneya-na)
