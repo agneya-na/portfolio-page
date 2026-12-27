@@ -52,7 +52,7 @@ There is no framework and no build step. Every shade is a fill pattern between t
 | `bench.js` | The heartbeat filter and the memory elements |
 | `lec.js`, `lec-worker.js` | The editors and stages, and the worker that runs OpenLEC |
 | `lec-examples.js` | The designs, netlists and power intent behind the examples |
-| `openlec-0.2.1-py3-none-any.whl` | The OpenLEC package, built from its `main` branch |
+| `openlec-0.2.2-py3-none-any.whl` | OpenLEC 0.2.2, built from its `main` branch |
 | `layouts.js`, `chips.js` | Layout shapes and layers |
 | `boards.js`, `parts3d.js` | Board geometry and part shapes |
 

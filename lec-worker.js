@@ -8,7 +8,7 @@ const WHEELS = [
   PYPI + 'de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl',
   PYPI + '49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl',
   PYPI + '99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl',
-  new URL('openlec-0.2.1-py3-none-any.whl', self.location.href).href,
+  new URL('openlec-0.2.2-py3-none-any.whl', self.location.href).href,
 ];
 
 /* OpenLEC starts Yosys as a separate program. Here the same scripts go to Yosys in this tab. */
