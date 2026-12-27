@@ -31,6 +31,7 @@ a:hover{text-decoration-thickness:3px}
 ul{list-style:none;margin:0;padding:0}
 button,input{font:inherit;color:inherit}
 button{background:none;border:1px solid currentColor;border-radius:0;min-height:44px;padding:8px 16px;cursor:pointer}
+button:disabled{border-style:dashed;cursor:not-allowed;opacity:.45}
 button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .dark{--fg:#fff;--bg:#000;background:#000;color:#fff}
@@ -155,42 +156,90 @@ nav a[aria-current=true]{border-color:var(--c)}
 .lab .cex th,.lab .cex td{text-align:left;font-weight:400;padding:10px 24px;border-bottom:1px solid #000;white-space:nowrap}
 .lab .cex tr:last-child>*{border-bottom:0}
 .lab .cex td.bad{background:var(--red)}
+.lab .code .upf{grid-column:1/-1;border-left:0!important;border-top:1px solid #fff}
+.lab .upf textarea{height:210px}
+.lab .run input[type=number]{width:4.2em;min-height:44px;border:1px solid #000;border-radius:0;padding:8px 10px;background:#fff}
+.stages{list-style:none;margin:0;padding:0;border-top:1px solid #000}
+.stages li{display:grid;grid-template-columns:7.5em minmax(0,15em) minmax(0,1fr);border-bottom:1px solid #000}
+.stages li:last-child{border-bottom:0}
+.stages li>*{padding:14px 24px;overflow-wrap:anywhere}
+.stages b{font-weight:500}
+.stages span{background:var(--c,#fff);border-right:1px solid #000}
+.lab .stages p{max-width:none}
+.rep{border-top:1px solid #000}
+.rep summary{padding:14px 24px;cursor:pointer}
+.rep pre{margin:0;padding:20px 24px;background:#000;color:#fff;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
+.why{margin-top:88px;font-size:clamp(24px,2.6vw,34px);line-height:1.1;max-width:24em}
+.why+.toy,.why+.pw{margin-top:28px}
+.pw{border:1px solid #000}
+.pw .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pw .cells>div{padding:24px;background:var(--c,#fff)}
+.pw .cells>div+div{border-left:1px solid #000}
+.pw .cells>.off{background:repeating-linear-gradient(135deg,#000 0 2px,#fff 2px 9px)}
+.pw .off>*{background:#fff;width:fit-content;padding-inline:6px;margin-left:-6px}
+.pw output{display:block;font-size:clamp(34px,4.6vw,64px);font-weight:500;font-stretch:125%;letter-spacing:-.03em;line-height:1.1;margin-top:18px;font-variant-numeric:tabular-nums}
+.pw .acts{padding:20px 24px;border-top:1px solid #000;gap:8px;display:flex;flex-wrap:wrap}
+.pw .show{margin-left:auto;background:var(--yellow)}
+.pw .say{padding:24px;border-top:1px solid #000;background:var(--c,#fff)}
+.pw .say strong{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.15;max-width:30em;min-height:2.3em;text-wrap:balance}
+@media(max-width:900px){.stages li{grid-template-columns:6.6em minmax(0,1fr)}.stages li>*{padding:12px 16px}.stages p{grid-column:1/-1;border-top:1px solid #000}.pw .cells{grid-template-columns:repeat(2,minmax(0,1fr))}.pw .cells>div{padding:16px}.pw .cells>div:nth-child(3){border-left:0}.pw .cells>div:nth-child(n+3){border-top:1px solid #000}.pw .show{margin-left:0}.pw .say strong{min-height:5.8em}}
 @media(max-width:900px){.lab textarea{font-size:16px;height:260px}.lab .intro,.lab .code{grid-template-columns:minmax(0,1fr)}.lab .code>div+div{border-left:0;border-top:1px solid #fff}.lab #lecRun{margin-left:0;width:100%}}
 @media(max-width:900px){#spec{max-width:190px}#openlec .top,.toy,.facts{grid-template-columns:minmax(0,1fr)}.toy>div+div{border-left:0;border-top:1px solid #000}}
 </style>
 <section class="sec wrap" id="openlec">
   <div class="top">
-    <h2>OpenLEC proves two circuits are the same</h2>
-    <p>Synthesis rewrites your logic. OpenLEC checks that the rewritten version still does exactly what you described, and that it respects the power intent. It is written in Python on top of Yosys. <a href="https://github.com/agneya-na/OpenLEC">See OpenLEC on GitHub</a></p>
+    <h2>OpenLEC verifies low-power chips</h2>
+    <p>Synthesis rewrites your logic, and low-power blocks switch off while the chip runs. OpenLEC checks the power intent, the isolation and retention cells, and the logic itself. Then it estimates timing and power, and optimizes without breaking anything. It is written in Python on top of Yosys. <a href="https://github.com/agneya-na/OpenLEC">See OpenLEC on GitHub</a></p>
   </div>
+  <div class="lab" id="lab">
+    <div class="intro">
+      <h3>Run all of it on your own Verilog</h3>
+      <p>This is the same code as on GitHub, running inside this page. Your design never leaves your browser. The first run downloads about 25 MB.</p>
+    </div>
+    <div class="row bar" id="lecPick" role="group" aria-label="Examples"></div>
+    <div class="code">
+      <div><label for="lecA">Golden design, your RTL</label><textarea id="lecA" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div><label for="lecB">Revised design, your netlist</label><textarea id="lecB" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div class="upf"><label for="lecU">Power intent in UPF, optional</label><textarea id="lecU" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+    </div>
+    <div class="run">
+      <div class="field"><label for="lecRst">Reset input</label><input type="text" id="lecRst" placeholder="none" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+      <div class="field"><input type="checkbox" id="lecLow"><label for="lecLow">Resets when 0</label></div>
+      <div class="field"><label for="lecOpt">Optimization passes</label><input type="number" id="lecOpt" min="0" max="5" value="3"></div>
+      <button id="lecRun">Run OpenLEC</button>
+    </div>
+    <div class="out" id="lecOut" hidden><div aria-live="polite"><strong id="lecSay"></strong></div><p id="lecMore"></p></div>
+    <ol class="stages" id="lecStages" hidden></ol>
+    <div class="cex" id="lecCex" hidden></div>
+    <details class="rep" id="lecRep" hidden><summary>Full report from OpenLEC</summary><pre></pre></details>
+  </div>
+  <h3 class="why">Why the logic needs checking: synthesis rewrites every gate</h3>
   <div class="toy">
     <div><h3>What you wrote</h3><svg viewBox="-8 50 160 110" id="spec" role="img" aria-label="An XOR gate with inputs a and b"></svg></div>
     <div><h3>What synthesis built</h3><p style="font-size:16px;margin-top:6px">Tap a gate to break it, or tap a and b to send signals through.</p><svg viewBox="-8 0 414 190" id="impl"></svg></div>
     <div><h3>Every input, compared</h3><table><thead><tr><th>a</th><th>b</th><th>Wrote</th><th>Built</th></tr></thead><tbody id="truth"></tbody></table></div>
     <div class="verdict"><strong id="verdict" aria-live="polite"></strong><button id="fix">Repair all gates</button></div>
   </div>
-  <div class="lab" id="lab">
-    <div class="intro">
-      <h3>Now run the real OpenLEC on your own Verilog</h3>
-      <p>This is the same code as on GitHub, running inside this page. Your code never leaves your browser. The first run downloads about 25 MB.</p>
+  <h3 class="why">Why the power intent needs checking: a block that is off sends out garbage</h3>
+  <div class="pw" id="pw">
+    <div class="cells">
+      <div><h3>Saved copy</h3><output id="pwShadow"></output><p>Always on</p></div>
+      <div><h3>Counter block</h3><output id="pwCore"></output><p id="pwCoreSay"></p></div>
+      <div><h3>Isolation clamp</h3><output id="pwIso"></output><p id="pwIsoSay"></p></div>
+      <div><h3>Rest of the chip</h3><output id="pwOut"></output><p>Reads the count</p></div>
     </div>
-    <div class="row bar" id="lecPick" role="group" aria-label="Examples"></div>
-    <div class="code">
-      <div><label for="lecA">Golden design</label><textarea id="lecA" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
-      <div><label for="lecB">Revised design</label><textarea id="lecB" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+    <div class="row acts">
+      <button data-a="save">Save</button><button data-a="iso" aria-pressed="false">Clamp the output</button><button data-a="power" aria-pressed="false">Switch the block off</button><button data-a="restore">Restore</button><button data-a="show" class="show">Show me the right order</button>
     </div>
-    <div class="run">
-      <div class="field"><label for="lecRst">Reset input</label><input type="text" id="lecRst" placeholder="none" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
-      <div class="field"><input type="checkbox" id="lecLow"><label for="lecLow">Resets when 0</label></div>
-      <button id="lecRun">Check equivalence</button>
-    </div>
-    <div class="out" id="lecOut" hidden><div aria-live="polite"><strong id="lecSay"></strong></div><p id="lecMore"></p></div>
-    <div class="cex" id="lecCex" hidden></div>
+    <div class="say"><strong id="pwSay" aria-live="polite"></strong></div>
   </div>
   <div class="facts">
-    <p><b>Proof, not simulation</b>Four rows are easy to list. Real designs are not, so OpenLEC hands the question to a SAT solver, which covers every input at once.</p>
-    <p><b>Low-power aware</b>It reads IEEE 1801 UPF files and checks power domains, isolation, retention and supply intent.</p>
-    <p><b>Tested in the open</b>More than 260 tests run on every change, across Python 3.10 to 3.13 and two Yosys versions. Optimization gated by equivalence checks is in progress.</p>
+    <p><b>Proof, not simulation</b>A SAT solver covers every input at once. When two designs differ, you get the exact input that shows it.</p>
+    <p><b>Power intent</b>It reads IEEE 1801 UPF files, checks them for gaps, then checks that the netlist really isolates and retains what they ask for.</p>
+    <p><b>Optimization that cannot break the design</b>Every pass is proven equal to your RTL again and has to stay within the delay and power budget. If not, it is rejected.</p>
+    <p><b>Real cell libraries</b>On your own machine, it reads Liberty files and uses OpenSTA for slack, critical path, power and area. The numbers on this page are rough estimates.</p>
+    <p><b>Works on a real CPU</b>It proves the PicoRV32 RISC-V core equal to a gate-level netlist, 1,791 compare points in about a minute.</p>
+    <p><b>Use it your way</b>Install it with pip, run it in Docker, or open the Windows desktop app. More than 260 tests run on every change.</p>
   </div>
 </section>
 
@@ -419,13 +468,7 @@ nav a[aria-current=true]{border-color:var(--c)}
 .ab h3{margin-bottom:16px}
 .ab li{padding-block:14px;border-top:1px solid #000}
 .ab li b{font-weight:500;display:block}
-.more{margin-top:80px}
-.more ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#000;border:1px solid #000;margin-top:24px}
-.more li{background:#fff}
-.more a{display:block;height:100%;padding:24px;text-decoration:none}
-.more a:hover,.more a:focus-visible{background:#000;color:#fff}
-.more b{display:block;font-weight:500;font-size:19px;margin-bottom:6px}
-@media(max-width:900px){.ab,.more ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec wrap" id="about">
   <h2>About</h2>
@@ -449,10 +492,6 @@ nav a[aria-current=true]{border-color:var(--c)}
         <li>Library Advisory Committee, NSUT: the only B.Tech. representative, for a library serving more than 10,000 students</li>
         <li>Core committee, BIS NSUT Chapter</li>
       </ul></div>
-  </div>
-  <div class="more">
-    <h3>More on GitHub</h3>
-    <ul id="more"></ul>
   </div>
 </section>
 </main>
@@ -478,6 +517,7 @@ nav a[aria-current=true]{border-color:var(--c)}
 <script src="viewer.js"></script>
 <script src="main.js"></script>
 <script src="bench.js"></script>
+<script src="lec-examples.js"></script>
 <script src="lec.js"></script>
 </body>
 </html>

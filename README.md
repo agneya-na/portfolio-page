@@ -15,7 +15,7 @@ My chips, boards and research as things you can take apart in the browser. The p
 | Section | What you can do |
 |---|---|
 | **Opening** | Watch a 16-bit ALU build up layer by layer, then pull its metal layers apart |
-| **OpenLEC** | Check your own Verilog with the real OpenLEC, running in your browser |
+| **OpenLEC** | Run the whole flow on your own Verilog and UPF: power intent, isolation, retention, equivalence, estimates and optimization |
 | **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
 | **Circuits** | Compare five designs on one power scale and filter a noisy heartbeat |
 | **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
@@ -50,7 +50,8 @@ There is no framework and no build step. Every shade is a fill pattern between t
 | `viewer.js` | A small 3D viewer built on three.js |
 | `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
 | `bench.js` | The heartbeat filter and the memory elements |
-| `lec.js`, `lec-worker.js` | The Verilog editors, and the worker that runs OpenLEC |
+| `lec.js`, `lec-worker.js` | The editors and stages, and the worker that runs OpenLEC |
+| `lec-examples.js` | The designs, netlists and power intent behind the examples |
 | `openlec-0.2.1-py3-none-any.whl` | The OpenLEC package, built from its `main` branch |
 | `layouts.js`, `chips.js` | Layout shapes and layers |
 | `boards.js`, `parts3d.js` | Board geometry and part shapes |
@@ -62,10 +63,11 @@ There is no framework and no build step. Every shade is a fill pattern between t
 
 <br>
 
-[OpenLEC](https://github.com/agneya-na/OpenLEC) is a Python package that writes Yosys scripts and reads the results. Here, Python runs through Pyodide and Yosys runs through YoWASP, both compiled to WebAssembly. A small bridge in `lec-worker.js` hands each script to Yosys inside the same tab. The proof steps are OpenLEC's own code, unchanged.
+[OpenLEC](https://github.com/agneya-na/OpenLEC) is a Python package that writes Yosys scripts and reads the results. Here, Python runs through Pyodide and Yosys runs through YoWASP, both compiled to WebAssembly. A small bridge in `lec-worker.js` hands each script to Yosys inside the same tab. Every stage is OpenLEC's own code, unchanged.
 
 - Nothing is uploaded. The Verilog stays in the tab.
-- The engine loads only after you press **Check equivalence**.
+- The engine loads only after you press **Run OpenLEC**.
+- Timing and power are rough estimates here. With Liberty files and OpenSTA installed, OpenLEC measures them.
 - It needs a browser from 2025 or later.
 
 </details>

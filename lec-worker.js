@@ -13,17 +13,18 @@ const WHEELS = [
 
 /* OpenLEC starts Yosys as a separate program. Here the same scripts go to Yosys in this tab. */
 const BRIDGE = `
-import json, logging, os, re, sys, tempfile
+import json, os, re, shutil, tempfile
+from dataclasses import asdict
 from pathlib import Path
-from js import yosysRun
-from pyodide.ffi import to_js
+from js import yosysRun, stageSay
 
 os.makedirs("/work", exist_ok=True)
 tempfile.tempdir = "/work"
 
-from openlec.engine import lec_engine, proof_steps
+from openlec.agents.orchestrator import AgenticOrchestrator
+from openlec.engine import proof_steps
 from openlec.engine.yosys_runner import YosysError, YosysRunner
-from openlec.models.lec_result import ResetSpec
+from openlec.models.schemas import VerificationContext
 
 
 class BrowserRunner(YosysRunner):
@@ -53,13 +54,51 @@ class OneAtATime:
 proof_steps.ThreadPoolExecutor = OneAtATime
 
 
-def check(golden, revised, top, reset, active_low):
-    Path("/work/golden.v").write_text(golden)
-    Path("/work/revised.v").write_text(revised)
-    spec = ResetSpec(reset, not active_low) if reset else None
-    engine = lec_engine.LECEngine(BrowserRunner(), reset=spec, jobs=1)
-    result = engine.run_equivalence_check("/work/golden.v", "/work/revised.v", top)
-    return result.model_dump_json()
+def state(ctx):
+    """What the pipeline knows so far, for the page."""
+    lec = ctx.lec_result
+    return {
+        "upf": {k: v.model_dump() for k, v in ctx.upf_checks.items()},
+        "domains": ctx.upf_intent.domain_names() if ctx.upf_intent else None,
+        "lec": lec.model_dump(exclude={"yosys_log"}) | {"verdict": lec.verdict.value} if lec else None,
+        "baseline": asdict(ctx.baseline_metrics) if ctx.baseline_metrics else None,
+        "metrics": asdict(ctx.metrics) if ctx.metrics else None,
+        "steps": [{"name": s.pass_name, "kept": s.verdict.value == "accept", "why": s.reject_reason,
+                   "cells": s.metrics.area_cells if s.metrics else None} for s in ctx.steps],
+        "halted": ctx.halt_reason if ctx.halted else "",
+        "warnings": ctx.report.warnings if ctx.report else [],
+        "passed": bool(ctx.report and ctx.report.passed),
+        "report": ctx.report.to_text() if ctx.report else "",
+    }
+
+
+def suffix(text):
+    """Only SystemVerilog needs the SystemVerilog reader."""
+    return ".sv" if re.search(r"\\b(logic|always_ff|always_comb|typedef|package|interface)\\b", text) else ".v"
+
+
+def check(golden, revised, upf, top, reset, active_low, passes):
+    for item in Path("/work").iterdir():
+        shutil.rmtree(item) if item.is_dir() else item.unlink()
+    a, b = Path("/work/golden" + suffix(golden)), Path("/work/revised" + suffix(revised))
+    a.write_text(golden)
+    b.write_text(revised)
+    intent = None
+    if upf.strip():
+        intent = Path("/work/intent.upf")
+        intent.write_text(upf)
+    ctx = VerificationContext(
+        rtl_file=a, revised_file=b, upf_file=intent, top_module=top, iterations=passes,
+        reset_signal=reset or None, reset_active_low=active_low, lec_backend="native", jobs=1,
+    )
+    flow = AgenticOrchestrator(ctx, BrowserRunner())
+    for agent in flow.agents:
+        def run(c, agent=agent, execute=agent.execute):
+            stageSay(agent.name, json.dumps(state(c)))
+            return execute(c)
+        agent.execute = run
+    flow.run_verification_flow()
+    return json.dumps(state(flow.ctx))
 `;
 
 let ready;
@@ -102,6 +141,7 @@ async function boot() {
     log = log.replace(/\x1b\[[0-9;]*m/g, '');
     return [code, log, JSON.stringify(back)];
   };
+  self.stageSay = (stage, json) => say('stage', { stage, state: JSON.parse(json) });
   py.runPython(BRIDGE);
   return py;
 }
@@ -109,11 +149,10 @@ async function boot() {
 onmessage = async ({ data }) => {
   try {
     const py = await (ready ??= boot());
-    say('step', { text: 'Proving', part: 1 });
     self.runs = 0;
     const t = performance.now();
     const fn = py.globals.get('check');
-    const result = JSON.parse(fn(data.golden, data.revised, data.top, data.reset || '', !!data.activeLow));
+    const result = JSON.parse(fn(data.golden, data.revised, data.upf || '', data.top, data.reset || '', !!data.activeLow, data.passes ?? 0));
     fn.destroy();
     say('done', { result, seconds: (performance.now() - t) / 1000, runs: self.runs });
   } catch (e) {

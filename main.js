@@ -33,12 +33,6 @@ $('#circList').innerHTML = CIRCUITS.map(([t, d, ...f], i) => `<article class="ci
 // Power on a log scale, 1 nW to 1 mW
 $('#scale').innerHTML = '<div class="ax"></div>' + ['1 nW','10 nW','100 nW','1 µW','10 µW','100 µW','1 mW'].map((n, i) => `<div class="tick" style="left:${i / 6 * 100}%">${i % 3 ? '' : `<span style="transform:translateX(${-i / 6 * 100}%)">${n}</span>`}</div>`).join('') + DOTS.map(([p, c, n], i) => `<section class="pt ${i === 2 || i === 4 ? 'lo' : ''}" data-i="${i}" style="left:${(Math.log10(p) + 9) / 6 * 100}%;--c:${HUE[c]}"><i></i><b>${CIRCUITS[i][2][0]}<em>${n}</em></b></section>`).join('');
 { const lit = (i) => document.querySelectorAll('#scale .pt,.circ').forEach(q => q.classList.toggle('on', q.dataset.i === i)); document.querySelectorAll('#scale,#circList').forEach(b => { b.addEventListener('pointerover', e => { const q = e.target.closest('[data-i]'); lit(q ? q.dataset.i : null); }); b.addEventListener('pointerleave', () => lit(null)); }); }
-const MORE = [
-  ['PixelRevive','Cleans up noisy semiconductor images and doubles their resolution. Built for a KLA hackathon.'],
-  ['memristor','A memristor symbol and test circuit for LTspice, built around the Biolek model.'],
-  ['Assembly-codes','Short Intel 8085 programs, each with a worked walkthrough.']
-];
-$('#more').innerHTML = MORE.map(([n, d]) => `<li><a href="https://github.com/agneya-na/${n}"><b>${n[0].toUpperCase() + n.slice(1).replace('-', ' ')}</b>${d}</a></li>`).join('');
 
 /* ---------- equivalence toy ---------- */
 {
