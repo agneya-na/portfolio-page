@@ -28,7 +28,7 @@ const film = async () => {
   /* every solid surface runs through the same little program: power comes in, the dark spreads, the check sweeps it away */
   const U = { cloud: { value: cloud }, t: { value: 0 }, life: { value: 1 }, power: { value: 900 }, dark: { value: 0 }, scan: { value: -400 }, dawn: { value: 0 }, sun: { value: SUN }, fog: { value: .0021 }, bad: { value: new THREE.Vector2(38, 18) } };
   const AIR = '(vec3(.0014,.0012,.0024)+vec3(.30,.145,.04)*(.09+.36*dawn)*pow(a,14.)+vec3(.011,.0055,.004)*pow(a,2.))'; // haze, brightest under the light
-  const alive = (o, shine, ground) => {
+  const alive = (o, shine) => {
     const m = new THREE.MeshStandardMaterial(o); m.shadowSide = THREE.FrontSide; m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U); Viewer.mirror(s, ROOM, { value: shine });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 tag; varying vec3 vW,vTag; varying float vD;').replace('#include <project_vertex>', `#include <project_vertex>
@@ -44,15 +44,15 @@ const film = async () => {
           on=life*smoothstep(0.,70.,power-far); float r=distance(w,bad)+wob*smoothstep(0.,60.,dark), gone=dark>1.?1.-smoothstep(dark-16.,dark,r):0., back=smoothstep(-1.5,1.5,scan-w.x);
           rim=dark>1.?exp(-abs(r-dark)/4.)*(1.-back):0.; line=exp(-abs(scan-w.x)/1.4)+.10*exp(-abs(scan-w.x)/14.); gone*=1.-back; on=mix(on*(1.-gone),1.,back);
           diffuseColor.rgb*=mix(1.,.10,gone);
-          ${ground ? 'vec2 g=abs(w); float die=step(g.x,248.)*step(g.y,241.), row=smoothstep(.30,.42,abs(fract(w.y/7.)-.5)); diffuseColor.rgb=mix(diffuseColor.rgb*(.55+.45*step(.985,max(fract(w.x/62.),fract(w.y/62.)))), diffuseColor.rgb*(1.+2.2*row), die);' : ''} }`)
+          if(vTag.z<.5){ vec2 g=abs(w); float die=step(g.x,248.)*step(g.y,241.), row=smoothstep(.30,.42,abs(fract(w.y/7.)-.5)); diffuseColor.rgb=mix(diffuseColor.rgb*(.55+.45*step(.985,max(fract(w.x/62.),fract(w.y/62.)))), diffuseColor.rgb*(1.+2.2*row), die); } }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 gold=vec3(1.,.52,.13), pale=vec3(1.,.80,.46); float k=0., c=vTag.y<.5?vW.x:vW.z;
-          ${ground ? '' : 'if(vTag.z<1.5) k=step(.62,vTag.x)*(.5+1.6*fract(vTag.x*91.)); else { k=.035+.9*step(.965,vTag.x); if(vTag.x>.45) k+=5.*pow(fract(c*.0055*(vTag.x>.7?1.:-1.)-t*(.05+.12*fract(vTag.x*17.))+vTag.x*13.),26.); }'}
-          totalEmissiveRadiance+=mix(gold,pale,clamp(k*.25,0.,1.))*k*on*(1.+.5*dawn)*${ground ? '0.' : '.85'};
-          totalEmissiveRadiance+=vec3(1.,.10,.05)*rim*${ground ? '.5' : '2.6'}+vec3(1.,.72,.34)*line*${ground ? '.5' : '1.9'}*step(-300.,scan)*step(scan,300.); }`)
+          if(vTag.z>.5){ if(vTag.z<1.5) k=step(.62,vTag.x)*(.5+1.6*fract(vTag.x*91.)); else { k=.035+.9*step(.965,vTag.x); if(vTag.x>.45) k+=5.*pow(fract(c*.0055*(vTag.x>.7?1.:-1.)-t*(.05+.12*fract(vTag.x*17.))+vTag.x*13.),26.); } }
+          totalEmissiveRadiance+=mix(gold,pale,clamp(k*.25,0.,1.))*k*on*(1.+.5*dawn)*.85; float up=step(.5,vTag.z);
+          totalEmissiveRadiance+=vec3(1.,.10,.05)*rim*mix(.5,2.6,up)+vec3(1.,.72,.34)*line*mix(.5,1.9,up)*step(-300.,scan)*step(scan,300.); }`)
       .replace('#include <dithering_fragment>', `{ vec3 d=normalize(vW-cameraPosition); float a=max(dot(d,normalize(sun*vec3(1.,.4,1.))),0.); vec3 air=${AIR};
           gl_FragColor=vec4(mix(gl_FragColor.rgb,air,1.-exp(-vD*fog)),clamp(vD/1000.,0.,1.)); }`);
-    }; m.customProgramCacheKey = () => ground ? 'ground' : 'metal'; return m;
+    }; m.customProgramCacheKey = () => 'metal'; return m;
   };
 
   /* the city: every wire of the layout, layer by layer */
@@ -62,14 +62,14 @@ const film = async () => {
   const M = new THREE.Matrix4(), blocks = (list, mat, n) => {
     const g = unit.clone(), k = list.length, me = new THREE.InstancedMesh(g, mat, k), tag = new Float32Array(k * 3);
     list.forEach(([x, y, z, a, b, c], i) => { M.makeScale(a, b, c).setPosition(x, y, z); me.setMatrixAt(i, M); tag[i * 3] = rnd(); tag[i * 3 + 1] = c > a ? 1 : 0; tag[i * 3 + 2] = n; });
-    g.setAttribute('tag', new THREE.InstancedBufferAttribute(tag, 3)); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; me.renderOrder = -n; scene.add(me); // top layers first, so hidden metal is skipped
+    g.setAttribute('tag', new THREE.InstancedBufferAttribute(tag, 3)); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; me.renderOrder = n ? -n : 1; if (!n) me.castShadow = false; scene.add(me); // top layers first, so hidden metal is skipped
   };
-  Object.entries(chip.layers).forEach(([n, { list, mask }]) => {
+  Object.entries(chip.layers).forEach(([n, { list }]) => {
     n = +n; const L = [], [c, metal, rough] = LAY[n]; for (let i = 0; i < list.length; i += 4) { const [x, y, a, b] = [list[i], list[i + 1], list[i + 2], list[i + 3]], tall = n < 2 ? .6 + rnd() * 1.6 : thick(n), slim = n < 2 ? .15 : n < 5 ? .3 : .12; L.push([x + a / 2 - W / 2, base(n) + tall / 2, y + b / 2 - H / 2, a > b ? a : a - slim, tall, b > a ? b : b - slim]); }
     const mat = alive({ color: lin(c), metalness: metal, roughness: rough }, .9); blocks(L, mat, n);
-    const low = chip.layers[n - 1]; if (n > 2 && low) { const V = []; for (let i = 0; i < mask.length; i++) if (mask[i] && low.mask[i] && rnd() < .16 && V.length < 2600) { const h = base(n) - base(n - 1) - thick(n - 1); V.push([i % W + .5 - W / 2, base(n) - h / 2, Math.floor(i / W) + .5 - H / 2, .55, h, .55]); } blocks(V, mat, n); }
+    if (chip.vias[n]) { const h = base(n) - base(n - 1) - thick(n - 1); blocks(chip.vias[n].map(i => [i % W + .5 - W / 2, base(n) - h / 2, Math.floor(i / W) + .5 - H / 2, .55, h, .55]), mat, n); }
   });
-  { const g = new THREE.PlaneGeometry(5000, 5000).rotateX(-Math.PI / 2); g.setAttribute('tag', new THREE.BufferAttribute(new Float32Array(12), 3)); const m = new THREE.Mesh(g, alive({ color: lin('#15121c'), metalness: .6, roughness: .46 }, .42, true)); m.receiveShadow = true; m.renderOrder = 1; scene.add(m); }
+  blocks([[0, -.5, 0, 5000, 1, 5000]], alive({ color: lin('#15121c'), metalness: .6, roughness: .46 }, .42), 0); // the silicon, one very wide block
 
   /* sky, spark and dust */
   const sky = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { cloud: U.cloud, t: U.t, dawn: U.dawn, sun: U.sun, X: { value: new THREE.Vector3() }, Y: { value: new THREE.Vector3() }, Z: { value: new THREE.Vector3() }, at: { value: new THREE.Vector2() }, r: { value: .3 }, asp: { value: 1 }, lean: { value: new THREE.Vector2() }, thin: { value: 90 } }, vertexShader: 'varying vec2 u; void main(){ u=position.xy; gl_Position=vec4(position.xy,1.,1.); }',

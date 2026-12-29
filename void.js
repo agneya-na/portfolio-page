@@ -24,9 +24,11 @@ paint(); addEventListener('resize', paint);
 /* ---------- the eclipse ---------- */
 const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
 // Cloud noise is drawn once here and looked up in the shaders, which keeps them quick to start on small graphics chips
-const TILE = 512, CELLS = 16, NOISE = (() => { const out = new Uint8Array(TILE * TILE), grid = []; for (let o = 0; o < 5; o++) { const n = CELLS << o, g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = Math.random(); grid.push([n, g]); }
-  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { let s = 0, a = .5; for (const [n, g] of grid) { const u = x / TILE * n, v = y / TILE * n, i = u | 0, j = v | 0, p = u - i, q = v - j, e = p * p * (3 - 2 * p), f = q * q * (3 - 2 * q), i1 = (i + 1) % n, j1 = (j + 1) % n * n; s += a * ((g[j * n + i] * (1 - e) + g[j * n + i1] * e) * (1 - f) + (g[j1 + i] * (1 - e) + g[j1 + i1] * e) * f); a *= .5; } out[y * TILE + x] = s * 255; }
-  return out; })();
+const TILE = 256, NOISE = (() => { const sum = new Float32Array(TILE * TILE), out = new Uint8Array(TILE * TILE);
+  for (let o = 0, a = .5; o < 4; o++, a *= .5) { const n = 16 << o, step = TILE / n, g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = Math.random() * a;
+    const ease = new Float32Array(step); for (let i = 0; i < step; i++) { const p = i / step; ease[i] = p * p * (3 - 2 * p); }
+    for (let y = 0; y < TILE; y++) { const j = (y / step | 0), f = ease[y % step], r0 = j * n, r1 = (j + 1) % n * n; for (let x = 0; x < TILE; x++) { const i = x / step | 0, i1 = (i + 1) % n, e = ease[x % step], p = g[r0 + i], q = g[r1 + i], u = p + (g[r0 + i1] - p) * e, v = q + (g[r1 + i1] - q) * e; sum[y * TILE + x] += u + (v - u) * f; } } }
+  for (let i = 0; i < out.length; i++) out[i] = sum[i] * 255; return out; })();
 const CORONA = `uniform sampler2D cloud;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float fbm(vec2 p){ return texture2D(cloud,p/16.).r; }

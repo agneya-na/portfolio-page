@@ -26,7 +26,7 @@ My chips, boards, and research are things you can take apart in the browser. It 
 
 ```mermaid
 flowchart LR
-    A[Layout screenshots] -->|traced by layer| L[layouts.js, chips.js]
+    A[Layout screenshots] -->|traced by layer| L[layouts.js, wires.js]
     K[KiCad boards] -->|tracks, pads, parts| B[boards.js, parts3d.js]
     L --> V[viewer.js]
     B --> V
@@ -43,7 +43,7 @@ flowchart LR
     Y --> P
 ```
 
-There is no framework and no build step. `chip3d.js` reads a traced layout and turns each wire into a solid box. Where an upper layer hides a wire in the trace, it joins the visible ends. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, starts only when you come near it, and drops its resolution on slow graphics cards. If your system asks for reduced motion, the page stands still and offers a button to play the story.
+There is no framework and no build step. `trace.html` reads a layout picture and finds each wire in it. Where an upper layer hides a wire, it joins the visible ends. The result, `wires.js`, is what the page loads and builds in solid metal. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, starts only when you come near it, and drops its resolution on slow graphics cards. If your system asks for reduced motion, the page stands still and offers a button to play the story.
 
 <details>
 <summary><b>Files</b></summary>
@@ -54,7 +54,8 @@ There is no framework and no build step. `chip3d.js` reads a traced layout and t
 |---|---|
 | `index.html` | Page content and styles |
 | `viewer.js` | A small 3D viewer built on three.js |
-| `chip3d.js` | Turns a layout picture into solid wires |
+| `wires.js`, `chip3d.js` | Every wire of the layouts, and the code that unpacks them |
+| `chips.js`, `trace.html` | The layout pictures, and the tool that makes `wires.js` from them |
 | `story.js` | The scroll-driven opening |
 | `void.js` | The eclipse and the smoke between sections |
 | `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
@@ -62,7 +63,7 @@ There is no framework and no build step. `chip3d.js` reads a traced layout and t
 | `lec.js`, `lec-worker.js` | The editors and stages, and the worker that runs OpenLEC |
 | `lec-examples.js` | The designs, netlists, and power intent behind the examples |
 | `openlec-0.2.2-py3-none-any.whl` | OpenLEC 0.2.2, built from its `main` branch |
-| `layouts.js`, `chips.js` | Layout shapes and layers |
+| `layouts.js` | Shapes of the full-custom layouts |
 | `boards.js`, `parts3d.js` | Board geometry and part shapes |
 
 </details>
