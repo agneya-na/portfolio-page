@@ -15,6 +15,8 @@
 <meta property="og:image:alt" content="The name Vansh Kasera above a 3D chip under an eclipse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Vansh Kasera designs analog and digital chips and builds open-source tools that verify them. Interactive 3D layouts, boards, tools, and research.">
+<script>/* Motion follows the system setting until the reader chooses */
+(() => { let v = new URLSearchParams(location.search).get('motion'); try { v = v || localStorage.getItem('motion'); } catch {} if (v ? v === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('calm'); })();</script>
 <style>
 /* A void with one dying light. Gold is the light, ash is what it still reaches, and the other colours belong to things you can touch. */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -50,7 +52,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--fg);
 .stage:active{cursor:grabbing}
 .stage canvas{display:block;width:100%;height:100%}
 .stage img{width:100%;height:100%;object-fit:contain}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.calm{scroll-behavior:auto}.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -88,7 +90,9 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 .go.main{background:var(--gold);border-color:var(--gold);color:#000;font-weight:500}.go.main:hover{background:#f6d48c;border-color:#f6d48c;color:#000}
 .cue{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:space-between;gap:24px;font-size:15px;color:var(--smoke);text-shadow:0 0 8px #000}
 @media(max-width:700px){.beat-text{bottom:76px}.beat-text.open{top:18px;display:flex;flex-direction:column}.open .acts{margin-top:auto}.story{height:600vh}}
-@media(prefers-reduced-motion:reduce){.story{height:auto}.scene{position:relative;top:0;height:auto;overflow:visible}#film{height:calc(100svh - 54px);bottom:auto}.beat-text,.beat-text.open{position:relative;opacity:1;inset:auto;pointer-events:auto;padding-block:36px}.beat-text.open{min-height:calc(100svh - 54px);padding-top:min(24vh,220px)}.cue{display:none}}
+.calm .story{height:auto}.calm .scene{position:relative;top:0;height:auto;overflow:visible}.calm #film{height:calc(100svh - 54px);bottom:auto}.calm .beat-text,.calm .beat-text.open{position:relative;opacity:1;inset:auto;pointer-events:auto;padding-block:36px}.calm .beat-text.open{min-height:calc(100svh - 54px);padding-top:min(24vh,220px)}.calm .cue{display:none}
+#playStory{display:none}.calm #playStory{display:inline-flex}
+.cue button{min-height:0;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:.2em;text-shadow:inherit}.cue button:hover{color:var(--bone)}
 .show3d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end;padding-top:clamp(48px,7vw,96px)}
 .show3d p{font-size:19px}
 #chip{height:min(72svh,60vw);min-height:380px}
@@ -112,14 +116,14 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
       <h1>Vansh<br>Kasera</h1>
       <p>I design analog and digital chips and build open-source tools that check them.</p>
       <p class="now">Third-year VLSI student at NSUT, New Delhi.<br>Open to internships in 2027.</p>
-      <div class="acts"><a class="go main" href="#contact">Reach out to me</a><a class="go" href="#layouts">Skip to my work</a></div>
+      <div class="acts"><a class="go main" href="#contact">Reach out to me</a><button class="go" id="playStory">Play the 3D story</button><a class="go" href="#layouts">Skip to my work</a></div>
     </div>
     <div class="beat-text wrap"><h2>Every chip begins in the dark</h2><p>No power, no clock, and no sound. Just thousands of metal wires, waiting for something to happen.</p></div>
     <div class="beat-text wrap"><h2>Then one signal wakes up</h2><p>It is small and it is alone. But every wire it touches passes the light on, and row by row, the chip comes alive.</p></div>
     <div class="beat-text wrap"><h2>One wrong gate, and the void comes back</h2><p>There are 1,564 cells in here. If a single one gives the wrong answer, everything after it goes dark.</p></div>
     <div class="beat-text wrap"><h2>So I check every one of them</h2><p>I built OpenLEC to compare a finished chip with the code it came from. It does not guess, and it does not skip. It proves.</p></div>
     <div class="beat-text wrap"><h2>And the light stays on</h2><p>You have been inside my 16-bit ALU, drawn in 45 nm CMOS. The wires you flew past are traced from its real layout.</p><div class="acts"><a class="go main" href="#layouts">Take it apart yourself</a></div></div>
-    <div class="cue wrap" aria-hidden="true"><span>Scroll to go inside the chip</span></div>
+    <div class="cue wrap"><span>Scroll to go inside the chip</span><button id="stopStory">Turn motion off</button></div>
   </div>
 </header>
 <section class="dark" id="layouts">
@@ -550,16 +554,16 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="layouts.js"></script>
-<script src="boards.js"></script>
 <script src="chips.js"></script>
-<script src="parts3d.js"></script>
 <script src="chip3d.js"></script>
 <script src="viewer.js"></script>
-<script src="main.js"></script>
-<script src="bench.js"></script>
 <script src="void.js"></script>
 <script src="story.js"></script>
+<script src="layouts.js"></script>
+<script src="boards.js"></script>
+<script src="parts3d.js"></script>
+<script src="main.js"></script>
+<script src="bench.js"></script>
 <script src="lec-examples.js"></script>
 <script src="lec.js"></script>
 </body>

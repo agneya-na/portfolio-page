@@ -280,7 +280,7 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   document.querySelector('#chip img').hidden = false; ['#board', '#flow', '#sensor'].forEach(s => $(s).textContent = 'This browser cannot show 3D. The files are on GitHub.');
 } else {
   /* hero */
-  const chip = new Viewer($('#chip'), { bg: '#000', yaw: 0, tilt: 0, sep: 0, pad: .97 });
+  const chip = new Viewer($('#chip'), { bg: '#000', start: () => first(), yaw: 0, tilt: 0, sep: 0, pad: .97 });
   const pose = { yaw: -.5, tilt: .98, sep: .62 };
   let turn = 0;
   const pickChip = async (k) => {
@@ -295,7 +295,7 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   $('#chipPick').onclick = async e => { const b = e.target.closest('button'); if (!b) return; await pickChip(b.dataset.k); Object.assign(chip, { rise: 1, yaw: 0, tilt: 0, sep: 0, to: {} }); chip.glide({ ...pose, sep: +$('#chipSep').value / 100 }, 1300); };
   $('#layerPick').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; hidden.has(k) ? hidden.delete(k) : hidden.add(k); b.setAttribute('aria-pressed', !hidden.has(k)); chip.wake(); };
   $('#chipSep').oninput = e => { chip.to = {}; chip.rise = 1; chip.sep = e.target.value / 100; chip.wake(); };
-  pickChip('alu16').then(() => { Object.assign(chip, pose); if (!Viewer.still) { chip.rise = 0; chip.yaw = pose.yaw - .5; chip.glide({ rise: 1, yaw: pose.yaw }, 2600); } });
+  const first = () => pickChip('alu16').then(() => { Object.assign(chip, pose); if (!Viewer.still) { chip.rise = 0; chip.yaw = pose.yaw - .5; chip.glide({ rise: 1, yaw: pose.yaw }, 2600); } });
 
   /* flow */
   const FLOW = [
@@ -307,7 +307,7 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
     ['fill','Routing','yellow','Wires connect every gate on stacked metal layers, and filler cells close the gaps.',['1,012 µm','of wire'],['945','vias']],
     ['sign','Signoff','red','These are the last checks before a chip can be made: timing, power, and design rules, all run on the finished layout.',['+1.58 ns','timing slack at 200 MHz'],['11.7 µW','power'],['0','rule violations']]
   ];
-  const flow = new Viewer($('#flow'), { bg: '#000', yaw: -.4, tilt: .8, sep: 0, pad: 1.02 }); let step = 0, timer = 0;
+  const flow = new Viewer($('#flow'), { bg: '#000', start: () => go(5), yaw: -.4, tilt: .8, sep: 0, pad: 1.02 }); let step = 0, timer = 0;
   const go = async (i, auto) => {
     step = i; if (!auto) { clearInterval(timer); timer = 0; $('#stPlay').textContent = 'Play all seven stages'; }
     const [k, n, c, t, ...f] = FLOW[i], art = i < 2; pressed($('#steps'), b => +b.dataset.i === i);
@@ -317,7 +317,6 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   $('#steps').innerHTML = FLOW.map(([, n, c], i) => `<button data-i="${i}" style="--c:${HUE[c]}">${n}</button>`).join('');
   $('#steps').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
   $('#stPlay').onclick = () => { if (timer) return go(step); $('#stPlay').textContent = 'Stop'; go(0, true); timer = setInterval(() => { if (step === 6) { go(6); return; } go(step + 1, true); }, 3200); };
-  go(5);
 
   /* boards */
   let on = null, keep = null, down = false, t0 = 0, code = '', textOut = '', quiet = 0, audio = null, osc = null, auto = 0, which = 'cpo';
@@ -337,11 +336,11 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   };
   const lift = () => {
     if (!down) return; down = false; $('#key').classList.remove('down'); if (osc) { osc.stop(); osc = null; }
-    const { ref } = board.model, L = ref.LED1; if (L) { L.p.halo.visible = false; Viewer.tint(L.p.meshes[0].material, C.dull); ref.S1.g.children[1].position.z = 0; } board.wake();
+    const ref = board.model ? board.model.ref : {}, L = ref.LED1; if (L) { L.p.halo.visible = false; Viewer.tint(L.p.meshes[0].material, C.dull); ref.S1.g.children[1].position.z = 0; } board.wake();
     code += performance.now() - t0 < 220 ? '.' : '-'; tape();
     quiet = setTimeout(() => { textOut = (textOut + (MORSE[code] || '?')).slice(-14); code = ''; tape(); }, 650);
   };
-  const board = new Viewer($('#board'), { bg: ASH, desk: true, yaw: .6, tilt: 1, sep: 0, pad: 1.03,
+  const board = new Viewer($('#board'), { bg: ASH, start: () => pickBoard('lamp'), desk: true, yaw: .6, tilt: 1, sep: 0, pad: 1.03,
     onPress: p => { if (which === 'cpo' && p.ref === 'S1') { clearTimeout(auto); say(p); keep = p; press(); return true; } }, onRelease: lift,
     onPoint: (p, tap) => { if (tap) keep = p; say(p || keep); $('#board').style.cursor = p ? 'pointer' : ''; } });
   const shade = night.tell = () => { if (board.model && board.model.lit) { board.model.lit(night.on); } const dim = which === 'lamp' && night.on; board.room(dim ? .1 : 1); };
@@ -360,10 +359,10 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
     const back = Object.fromEntries(Object.entries(MORSE).map(([a, b]) => [b, a])), run = []; for (const ch of 'VANSH') { for (const s of back[ch]) run.push([1, s === '.' ? 110 : 330], [0, 110]); run.push([0, 640]); }
     let i = 0; const next = () => { if (down) lift(); if (i >= run.length) return; const [v, ms] = run[i++]; if (v) press(); auto = setTimeout(next, ms); }; next();
   };
-  tape(); pickBoard('lamp');
+  tape();
 
   /* sensor */
-  const sensor = new Viewer($('#sensor'), { bg: '#000', yaw: .35, tilt: 1.12, sep: 0, pad: .95 }), tin = sheetOfTin(); sensor.show(tin); let landed = false;
+  const sensor = new Viewer($('#sensor'), { bg: '#000', yaw: .35, tilt: 1.12, sep: 0, pad: .95, start: () => sensor.show(tin) }), tin = sheetOfTin(); let landed = false;
   $('#sniff').onclick = () => { landed = !landed; tin.want = landed ? 4.6 : 12; $('#sniff').textContent = landed ? 'Blow it away' : 'Land the ammonia'; $('#gapBar').style.setProperty('--g', landed ? '46px' : '95px'); $('#gapVal').textContent = landed ? '0.753 eV' : '1.549 eV'; $('#gapWhen').textContent = landed ? 'with ammonia on it' : 'with a clean sheet'; sensor.wake(); };
   if (location.hash === '#test') window.__v = { chip, flow, board, sensor };
 }

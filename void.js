@@ -1,6 +1,6 @@
 /* The dying light: the eclipse that hangs over the story and the contact section, and smoke between the sections. */
 {
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = document.documentElement.classList.contains('calm');
 
 /* ---------- smoke where one section sinks into the next ---------- */
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -23,10 +23,13 @@ paint(); addEventListener('resize', paint);
 
 /* ---------- the eclipse ---------- */
 const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
-const CORONA = `
+// Cloud noise is drawn once here and looked up in the shaders, which keeps them quick to start on small graphics chips
+const TILE = 512, CELLS = 16, NOISE = (() => { const out = new Uint8Array(TILE * TILE), grid = []; for (let o = 0; o < 5; o++) { const n = CELLS << o, g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = Math.random(); grid.push([n, g]); }
+  for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) { let s = 0, a = .5; for (const [n, g] of grid) { const u = x / TILE * n, v = y / TILE * n, i = u | 0, j = v | 0, p = u - i, q = v - j, e = p * p * (3 - 2 * p), f = q * q * (3 - 2 * q), i1 = (i + 1) % n, j1 = (j + 1) % n * n; s += a * ((g[j * n + i] * (1 - e) + g[j * n + i1] * e) * (1 - f) + (g[j1 + i] * (1 - e) + g[j1 + i1] * e) * f); a *= .5; } out[y * TILE + x] = s * 255; }
+  return out; })();
+const CORONA = `uniform sampler2D cloud;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
-float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
-float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+float fbm(vec2 p){ return texture2D(cloud,p/16.).r; }
 vec3 corona(vec2 q, vec2 lean, float t, float thin, float dawn){
   float d=length(q); vec2 e=q/max(d,1e-3);
   float side=.5+.5*dot(e,normalize(vec2(.72,.69)+lean)), keep=.05+.95*pow(side,2.6-1.6*dawn);
@@ -39,18 +42,20 @@ vec3 corona(vec2 q, vec2 lean, float t, float thin, float dawn){
   c+=mix(gold,pale,pow(keep,1.5))*rim*pow(keep,1.25)*(1.15+dawn);
   c+=dusk*body*exp(-o*1.5)*ink*hair*.42+dusk*(1.-body)*smoothstep(.35,1.,d)*hair*.16;
   return c; }`;
-window.CORONA = CORONA; // story.js hangs the same eclipse in its sky
+window.VOID = { CORONA, NOISE, TILE }; // story.js hangs the same eclipse in its sky
 const FRAG = `precision highp float; uniform vec2 size,mid,lean; uniform float R,t,power,thin; ${CORONA}
 void main(){ vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid; q.y=-q.y; vec3 c=corona(q/R,lean,t,thin,0.)*power;
   gl_FragColor=vec4(c+(h(gl_FragCoord.xy+fract(t))-.5)/200.,1.); }`;
 
-const eclipse = (cv, place) => {
+const eclipse = (cv, place) => new IntersectionObserver((e, io) => { if (e.some(q => q.isIntersecting)) { io.disconnect(); light(cv, place); } }, { rootMargin: '400px' }).observe(cv);
+const light = (cv, place) => {
   // Drawn off screen and copied, because some browsers clip a WebGL canvas that scrolls under the menu
   const off = document.createElement('canvas'), gl = off.getContext('webgl', { antialias: false, alpha: false }), page = cv.getContext('2d', { alpha: false }); if (!gl) return;
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, P = gl.createProgram();
-  gl.attachShader(P, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(P, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); gl.useProgram(P); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.attachShader(P, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(P, make(gl.FRAGMENT_SHADER, FRAG)); gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const u = {}; ['size', 'mid', 'lean', 'R', 't', 'power', 'thin'].forEach(k => u[k] = gl.getUniformLocation(P, k));
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, TILE, TILE, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, NOISE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); // repeats by default
   let raf = 0, seen = false, last = 0; const lean = [0, 0], want = [0, 0];
   const frame = (now) => {
     raf = 0; if (!seen) return; if (!still) raf = requestAnimationFrame(frame); if (now - last < 32 && !still) return; last = now;

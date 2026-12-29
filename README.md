@@ -43,7 +43,7 @@ flowchart LR
     Y --> P
 ```
 
-There is no framework and no build step. `chip3d.js` reads a traced layout and turns each wire into a solid box. Where an upper layer hides a wire in the trace, it joins the visible ends. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, drops its resolution on slow graphics cards, and stands still if your system asks for reduced motion.
+There is no framework and no build step. `chip3d.js` reads a traced layout and turns each wire into a solid box. Where an upper layer hides a wire in the trace, it joins the visible ends. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, starts only when you come near it, and drops its resolution on slow graphics cards. If your system asks for reduced motion, the page stands still and offers a button to play the story.
 
 <details>
 <summary><b>Files</b></summary>

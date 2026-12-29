@@ -1,6 +1,6 @@
 // The heartbeat filter, and parts with memory
 {
-const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s), calm = document.documentElement.classList.contains('calm');
 const HUE = { blue:'#5f8ce0', red:'#e0566a', green:'#3fb890', yellow:'#e6b24c', violet:'#9a7fd6', orange:'#d97b3f' };
 // Runs draw(ctx, w, h, dt) only while the canvas is on screen. draw returns true to keep going.
 const live = (cv, draw) => {
