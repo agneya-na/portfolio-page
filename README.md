@@ -4,18 +4,19 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-no%20framework-F7DF1E?logo=javascript&logoColor=black)
 ![three.js](https://img.shields.io/badge/three.js-r128-000000?logo=threedotjs)
 
-My chips, boards and research as things you can take apart in the browser. The page is black and white. Colour belongs to the parts you can touch.
+My chips, boards, and research are things you can take apart in the browser. It opens with a short 3D story: you scroll through the wires of my own 16-bit ALU, from the dark to the light.
 
 ### [Open the site →](https://agneya-na.github.io/portfolio-page/)
 
-[![A 3D view of my 16-bit ALU layout beside my name](card.png)](https://agneya-na.github.io/portfolio-page/)
+[![My name above a 3D view of my 16-bit ALU under an eclipse](card.png)](https://agneya-na.github.io/portfolio-page/)
 
 ## Things to try
 
 | Section | What you can do |
 |---|---|
-| **Opening** | Watch a 16-bit ALU build up layer by layer, then pull its metal layers apart |
-| **OpenLEC** | Run the whole flow on your own Verilog and UPF: power intent, isolation, retention, equivalence, estimates and optimization |
+| **Opening** | Scroll through a chip: a signal wakes it, one wrong gate darkens it, and a check brings the light back |
+| **Layouts** | Turn five layouts in solid metal, pull their layers apart, and hide any layer |
+| **OpenLEC** | Run the whole flow on your own Verilog and UPF: power intent, isolation, retention, equivalence, estimates, and optimization |
 | **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
 | **Circuits** | Compare five designs on one power scale and filter a noisy heartbeat |
 | **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
@@ -35,9 +36,14 @@ flowchart LR
     E --> P
     S[bench.js] --> P[index.html]
     M --> P
+    X[void.js] --> Y[story.js]
+    L --> D[chip3d.js]
+    D --> V
+    D --> Y
+    Y --> P
 ```
 
-There is no framework and no build step. Every shade is a fill pattern between two flat colours, the way a layout editor tells its layers apart.
+There is no framework and no build step. `chip3d.js` reads a traced layout and turns each wire into a solid box. Where an upper layer hides a wire in the trace, it joins the visible ends. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, drops its resolution on slow graphics cards, and stands still if your system asks for reduced motion.
 
 <details>
 <summary><b>Files</b></summary>
@@ -48,10 +54,13 @@ There is no framework and no build step. Every shade is a fill pattern between t
 |---|---|
 | `index.html` | Page content and styles |
 | `viewer.js` | A small 3D viewer built on three.js |
+| `chip3d.js` | Turns a layout picture into solid wires |
+| `story.js` | The scroll-driven opening |
+| `void.js` | The eclipse and the smoke between sections |
 | `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
 | `bench.js` | The heartbeat filter and the memory elements |
 | `lec.js`, `lec-worker.js` | The editors and stages, and the worker that runs OpenLEC |
-| `lec-examples.js` | The designs, netlists and power intent behind the examples |
+| `lec-examples.js` | The designs, netlists, and power intent behind the examples |
 | `openlec-0.2.2-py3-none-any.whl` | OpenLEC 0.2.2, built from its `main` branch |
 | `layouts.js`, `chips.js` | Layout shapes and layers |
 | `boards.js`, `parts3d.js` | Board geometry and part shapes |

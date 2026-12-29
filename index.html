@@ -7,38 +7,40 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Vansh Kasera, VLSI design student">
-<meta property="og:description" content="Chip layouts, boards and research you can take apart in your browser.">
+<meta property="og:description" content="Chip layouts, boards, and research you can take apart in your browser.">
 <meta property="og:url" content="https://agneya-na.github.io/portfolio-page/">
 <meta property="og:image" content="https://agneya-na.github.io/portfolio-page/card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A 3D view of a chip layout beside the name Vansh Kasera">
+<meta property="og:image:alt" content="The name Vansh Kasera above a 3D chip under an eclipse">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Vansh Kasera designs analog and digital chips and builds open-source tools that verify them. Interactive 3D layouts, boards, tools and research.">
+<meta name="description" content="Vansh Kasera designs analog and digital chips and builds open-source tools that verify them. Interactive 3D layouts, boards, tools, and research.">
 <style>
-/* The page is black and white. Colour belongs to the things you can touch. */
+/* A void with one dying light. Gold is the light, ash is what it still reaches, and the other colours belong to things you can touch. */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{color-scheme:only light;--k:#000;--w:#fff;--blue:#4b8bff;--red:#ff4d5e;--green:#1fd18b;--yellow:#ffd23f;--violet:#a77bff;--orange:#ff8a3d}
+:root{color-scheme:only dark;--void:#000;--ash:#121015;--bone:#ece7dc;--smoke:#a49dae;--gold:#e6b24c;--line:#ece7dc3d;--edge:#ece7dc80;--blue:#5f8ce0;--red:#e0566a;--green:#3fb890;--yellow:#e6b24c;--violet:#9a7fd6;--orange:#d97b3f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:54px}
-body{margin:0;background:var(--w);color:var(--k);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--void);color:var(--bone);font:400 17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;font-weight:500;font-stretch:125%;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 h2{font-size:clamp(36px,5.8vw,80px);line-height:1;letter-spacing:-.035em}
 h3{font-size:21px;line-height:1.2;letter-spacing:-.01em}
 p{margin:0;max-width:62ch}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:3px}
+a:hover{color:var(--gold)}
+::selection{background:var(--gold);color:#000}
 ul{list-style:none;margin:0;padding:0}
 button,input{font:inherit;color:inherit}
-button{background:none;border:1px solid currentColor;border-radius:0;min-height:44px;padding:8px 16px;cursor:pointer}
+button{background:none;border:1px solid var(--edge);border-radius:0;min-height:44px;padding:8px 16px;cursor:pointer}
 button:disabled{border-style:dashed;cursor:not-allowed;opacity:.45}
+button:not(:disabled):hover{border-color:var(--gold)}
 button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.dark{--fg:#fff;--bg:#000;background:#000;color:#fff}
-.light{--fg:#000;--bg:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.dark{--fg:var(--bone);--bg:#000;background:#000}
+.light{--fg:var(--bone);--bg:#000;background:var(--ash)}
 .wrap{padding-inline:max(16px,calc((100vw - 1320px)/2),4vw)}
 .sec{padding-block:clamp(64px,9vw,136px)}
-.fade{display:block;width:100%;height:96px;image-rendering:pixelated}
+.fade{display:block;width:100%;height:190px;margin-block:-1px}
 input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:ew-resize}
 input[type=range]::-webkit-slider-runnable-track{height:1px;background:currentColor}
 input[type=range]::-moz-range-track{height:1px;background:currentColor}
@@ -53,45 +55,77 @@ input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--fg);
 </head>
 <body>
 <style>
-nav{position:sticky;top:0;z-index:20;background:#000;color:#fff;display:flex;gap:0 30px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #fff}
+nav{position:sticky;top:0;z-index:20;background:#000;color:var(--smoke);display:flex;gap:0 30px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;text-decoration:none;padding:14px 0 11px;border-bottom:4px solid transparent;margin-bottom:-1px}
-nav a:hover{border-color:#fff}
-nav a[aria-current=true]{border-color:var(--c)}
+nav a:hover{color:var(--bone);border-color:var(--edge)}
+nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 </style>
 <nav class="wrap" aria-label="Sections">
-    <a href="#openlec">OpenLEC</a><a href="#build">Build a chip</a><a href="#circuits">Circuits</a><a href="#boards">Boards</a><a href="#research">Research</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <a href="#layouts">Layouts</a><a href="#openlec">OpenLEC</a><a href="#build">Build a chip</a><a href="#circuits">Circuits</a><a href="#boards">Boards</a><a href="#research">Research</a><a href="#about">About</a><a href="#contact">Contact</a>
   </nav>
 
 <style>
-.hero{min-height:calc(100svh - 54px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;position:relative;overflow:hidden}
-.hero .who{grid-row:1;grid-column:1;align-self:start;position:relative;z-index:2;pointer-events:none;padding-top:clamp(12px,4vh,56px)}
-.hero h1{font-size:clamp(46px,8vw,124px);line-height:.92;letter-spacing:-.045em}
-.hero .who p{margin-top:24px;font-size:clamp(18px,1.5vw,21px);line-height:1.45;max-width:30ch;text-wrap:balance}
-.hero .who .now{font-size:17px;margin-top:18px;padding-top:16px;border-top:1px solid #fff;width:fit-content;max-width:100%;text-wrap:initial}
-.hero .stage{grid-row:1;grid-column:1;margin-left:27%;min-height:380px;overflow:hidden}.hero .stage canvas{position:absolute;inset:0}
-.dock{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.32fr) minmax(0,.6fr);gap:16px 32px;align-items:end;padding-block:24px 28px;background:#000;border-top:1px solid #fff}
+/* The story: five short scenes inside a chip, driven by the scroll bar */
+.story{position:relative;height:640vh;background:#000}
+.scene{position:sticky;top:54px;height:calc(100vh - 54px);height:calc(100svh - 54px);overflow:hidden}
+#film{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}#film.ready{opacity:1}#film canvas{display:block;width:100%;height:100%}
+.beat-text{position:absolute;isolation:isolate;left:0;right:0;bottom:clamp(64px,12vh,130px);opacity:0;pointer-events:none;text-shadow:0 0 28px #000,0 0 6px #000a}
+.beat-text.live{pointer-events:auto}
+.beat-text h2{font-size:clamp(32px,4.5vw,68px);max-width:13em}
+.beat-text p{font-size:clamp(18px,1.5vw,21px);line-height:1.5;margin-top:18px;max-width:34em}
+.beat-text.open{opacity:1}
+.beat-text::before{content:"";position:absolute;z-index:-1;inset:-70px 38% -150px -12%;background:radial-gradient(closest-side,#000000b8,#0006 55%,transparent)}
+@media(max-width:900px){.beat-text::before{inset:-60px -30% -120px}}.beat-text.open::before{display:none}
+/* The name is lit from the eclipse on its right */
+.story h1{font-size:clamp(50px,8.6vw,136px);line-height:.92;letter-spacing:-.045em;width:fit-content;padding:.04em .06em .1em 0;text-shadow:none;color:var(--bone);background:linear-gradient(97deg,#6d6676 0,#b9b2ab 34%,#f2ecdf 70%,#f3d08a 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+@media(forced-colors:active){.story h1{background:none;-webkit-text-fill-color:currentColor}}
+.story h1+p{margin-top:22px;max-width:27em;text-wrap:balance}
+.story .now{font-size:17px;margin-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:26px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border:1px solid var(--edge);text-decoration:none;text-shadow:none;background:#0009}
+.go:hover{border-color:var(--gold)}
+.go.main{background:var(--gold);border-color:var(--gold);color:#000;font-weight:500}.go.main:hover{background:#f6d48c;border-color:#f6d48c;color:#000}
+.cue{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:space-between;gap:24px;font-size:15px;color:var(--smoke);text-shadow:0 0 8px #000}
+@media(max-width:700px){.beat-text{bottom:76px}.beat-text.open{top:18px;display:flex;flex-direction:column}.open .acts{margin-top:auto}.story{height:600vh}}
+@media(prefers-reduced-motion:reduce){.story{height:auto}.scene{position:relative;top:0;height:auto;overflow:visible}#film{height:calc(100svh - 54px);bottom:auto}.beat-text,.beat-text.open{position:relative;opacity:1;inset:auto;pointer-events:auto;padding-block:36px}.beat-text.open{min-height:calc(100svh - 54px);padding-top:min(24vh,220px)}.cue{display:none}}
+.show3d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end;padding-top:clamp(48px,7vw,96px)}
+.show3d p{font-size:19px}
+#chip{height:min(72svh,60vw);min-height:380px}
+.dock{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.32fr) minmax(0,.6fr);gap:16px 32px;align-items:end;padding-block:24px 28px;background:#000;border-top:1px solid var(--line)}
 .dock p{font-size:15px;line-height:1.4;margin-bottom:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row button{font-size:15px;padding:6px 10px}
 .layer{display:inline-flex;align-items:center;gap:9px;border-color:transparent;padding-inline:0 6px!important}
 .layer canvas{width:26px;height:26px;image-rendering:pixelated}
-.hero .layer[aria-pressed=true]{background:none;color:#fff;border-color:transparent}
+.dock .layer[aria-pressed=true]{background:none;color:inherit;border-color:transparent}
 .layer[aria-pressed=false]{text-decoration:line-through}
 .layer[aria-pressed=false] canvas{opacity:0}
 #chipSep::-webkit-slider-thumb{background:var(--yellow)}#chipSep::-moz-range-thumb{background:var(--yellow)}
-@media(max-width:900px){
- .hero{display:block;min-height:0}
- .hero .who{padding-top:16px}
- .hero .stage{margin-left:0;min-height:0;height:min(48svh,96vw)}
- .dock{grid-template-columns:minmax(0,1fr)}
-}
+#horizon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+@media(max-width:900px){.show3d{grid-template-columns:minmax(0,1fr)}#chip{min-height:0;height:min(52svh,96vw)}.dock{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header class="hero dark" id="top">
-  <div class="who wrap">
-    <h1>Vansh<br>Kasera</h1>
-    <p>I design analog and digital chips, and I build <span style="white-space:nowrap">open-source</span> tools that check them.</p>
-    <p class="now">Third-year VLSI student at NSUT, New Delhi.<br>Open to internships in 2027.</p>
+<header class="story" id="top">
+  <div class="scene">
+    <div id="film" aria-hidden="true"></div>
+    <div class="beat-text open wrap">
+      <h1>Vansh<br>Kasera</h1>
+      <p>I design analog and digital chips and build open-source tools that check them.</p>
+      <p class="now">Third-year VLSI student at NSUT, New Delhi.<br>Open to internships in 2027.</p>
+      <div class="acts"><a class="go main" href="#contact">Reach out to me</a><a class="go" href="#layouts">Skip to my work</a></div>
+    </div>
+    <div class="beat-text wrap"><h2>Every chip begins in the dark</h2><p>No power, no clock, and no sound. Just thousands of metal wires, waiting for something to happen.</p></div>
+    <div class="beat-text wrap"><h2>Then one signal wakes up</h2><p>It is small and it is alone. But every wire it touches passes the light on, and row by row, the chip comes alive.</p></div>
+    <div class="beat-text wrap"><h2>One wrong gate, and the void comes back</h2><p>There are 1,564 cells in here. If a single one gives the wrong answer, everything after it goes dark.</p></div>
+    <div class="beat-text wrap"><h2>So I check every one of them</h2><p>I built OpenLEC to compare a finished chip with the code it came from. It does not guess, and it does not skip. It proves.</p></div>
+    <div class="beat-text wrap"><h2>And the light stays on</h2><p>You have been inside my 16-bit ALU, drawn in 45 nm CMOS. The wires you flew past are traced from its real layout.</p><div class="acts"><a class="go main" href="#layouts">Take it apart yourself</a></div></div>
+    <div class="cue wrap" aria-hidden="true"><span>Scroll to go inside the chip</span></div>
+  </div>
+</header>
+<section class="dark" id="layouts">
+  <div class="show3d wrap">
+    <h2>Now take it apart</h2>
+    <p>These are my own layouts, built up in solid metal. Drag to turn one, pull its layers apart, or hide the layers you do not want to see.</p>
   </div>
   <div class="stage" id="chip" tabindex="0" role="img" aria-label="Interactive 3D model of a chip layout. Drag, or use the arrow keys, to turn it."><img src="ota.png" alt="Layout of an OTA and a DVCCTA" hidden></div>
   <div class="dock wrap">
@@ -108,8 +142,8 @@ nav a[aria-current=true]{border-color:var(--c)}
       <input type="range" id="chipSep" min="0" max="100" value="62">
     </div>
   </div>
-</header>
-<canvas class="fade" data-from="#000" data-to="#fff" aria-hidden="true"></canvas>
+</section>
+<canvas class="fade" data-from="#000000" data-to="#121015" aria-hidden="true"></canvas>
 
 <main class="light">
 
@@ -117,79 +151,82 @@ nav a[aria-current=true]{border-color:var(--c)}
 #openlec .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
 #openlec .top p{font-size:19px}
 .toy .pin{cursor:pointer}.toy .pin:focus{outline:none}.toy .pin:focus-visible circle{stroke-width:4}
-.toy tbody tr{cursor:pointer}.toy tr.sel td{box-shadow:inset 0 -3px 0 #000}
-.toy .verdict{background:var(--green)}.toy .verdict.no{background:var(--red)}
-.toy{margin-top:56px;border:1px solid #000;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr) minmax(0,.9fr)}
+.toy tbody tr{cursor:pointer}.toy tr.sel td{box-shadow:inset 0 -3px 0 var(--gold)}
+.toy .verdict{--c:var(--green)}.toy .verdict.no{--c:var(--red)}.toy .verdict{background:color-mix(in srgb,var(--c) 22%,#000);box-shadow:inset 0 3px 0 var(--c)}
+.toy svg text{fill:var(--bone)}.toy svg .on text,.toy svg .bad text{fill:#000}
+.toy,.lab,.pw{background:#000}
+.toy{margin-top:56px;border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr) minmax(0,.9fr)}
 .toy>div{padding:24px}
-.toy>div+div{border-left:1px solid #000}
+.toy>div+div{border-left:1px solid var(--line)}
 .toy svg{display:block;width:100%;height:auto;margin-top:16px;overflow:visible}
 .toy .g{cursor:pointer}
 .toy .g:hover path.body,.toy .g:focus-visible path.body{stroke-width:4}
 .toy .g:focus{outline:none}
 .toy table{width:100%;border-collapse:collapse;margin-top:16px;font-size:17px;font-variant-numeric:tabular-nums}
-.toy th,.toy td{text-align:left;padding:8px 10px;border-bottom:1px solid #000;font-weight:400}
-.toy tr.bad td{background:var(--red)}
-.verdict{grid-column:1/-1;border-left:0!important;border-top:1px solid #000;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+.toy th,.toy td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:400}
+.toy tr.bad td{background:color-mix(in srgb,var(--red) 34%,#000)}
+.verdict{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
 .verdict strong{font-size:clamp(24px,3vw,36px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.1}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 64px;margin-top:56px}
 .facts b{display:block;font-weight:500;font-size:19px;margin-bottom:6px}
-.lab{margin-top:56px;border:1px solid #000}
+.lab{margin-top:56px;border:1px solid var(--line)}
 .lab .intro{padding:24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;align-items:end}
 .lab .intro h3{font-size:clamp(26px,3vw,40px);line-height:1.05;letter-spacing:-.02em}
 .lab .row{display:flex;flex-wrap:wrap;gap:8px}
 .lab .bar{padding:0 24px 24px}
-.lab .code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#000;color:#fff}
-.lab .code>div+div{border-left:1px solid #fff}
+.lab .code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-block:1px solid var(--line)}
+.lab .code>div+div{border-left:1px solid var(--line)}
 .lab .code label{display:block;padding:16px 24px 0;font-size:17px}
-.lab textarea{display:block;width:100%;height:380px;resize:vertical;border:0;border-radius:0;margin:0;padding:12px 24px 24px;background:#000;color:#fff;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;caret-color:var(--yellow)}
+.lab textarea{display:block;width:100%;height:380px;resize:vertical;border:0;border-radius:0;margin:0;padding:12px 24px 24px;background:#000;color:#d3ccdb;font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;caret-color:var(--yellow)}
 .lab textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
 .lab .run{padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center}
 .lab .run .field{display:flex;gap:10px;align-items:center}
-.lab .run input[type=text]{width:7em;min-height:44px;border:1px solid #000;border-radius:0;padding:8px 10px;background:#fff}
-.lab .run input[type=checkbox]{width:22px;height:22px;accent-color:#000;margin:0}
-.lab #lecRun{margin-left:auto;background:var(--yellow);border-color:#000;font-weight:500;padding-inline:28px;min-height:52px}
-.lab .out{border-top:1px solid #000;padding:24px;background:linear-gradient(var(--fill,#fff),var(--fill,#fff)) no-repeat 0 0/var(--part,100%) 100%}
+.lab .run input[type=text]{width:7em;min-height:44px;border:1px solid var(--line);border-radius:0;padding:8px 10px;background:var(--ash)}
+.lab .run input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);margin:0}
+.lab #lecRun{margin-left:auto;background:var(--yellow);border-color:var(--yellow);color:#000;font-weight:500;padding-inline:28px;min-height:52px}
+.lab #lecRun:hover,.pw .show:hover,#sniff:hover{background:#f6d48c;border-color:#f6d48c}
+.lab .out{border-top:1px solid var(--line);padding:24px;--tone:color-mix(in srgb,var(--fill,#000) 24%,#000);background:linear-gradient(var(--tone),var(--tone)) no-repeat 0 0/var(--part,100%) 100%;box-shadow:inset 0 3px 0 var(--fill,transparent)}
 .lab .out strong{display:block;font-size:clamp(24px,3vw,36px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.1;max-width:26em;overflow-wrap:anywhere;text-wrap:balance}
 .lab .out p{margin-top:10px}
-.lab .cex{overflow-x:auto;border-top:1px solid #000}
+.lab .cex{overflow-x:auto;border-top:1px solid var(--line)}
 .lab .cex table{border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums;min-width:100%}
-.lab .cex th,.lab .cex td{text-align:left;font-weight:400;padding:10px 24px;border-bottom:1px solid #000;white-space:nowrap}
+.lab .cex th,.lab .cex td{text-align:left;font-weight:400;padding:10px 24px;border-bottom:1px solid var(--line);white-space:nowrap}
 .lab .cex tr:last-child>*{border-bottom:0}
-.lab .cex td.bad{background:var(--red)}
-.lab .code .upf{grid-column:1/-1;border-left:0!important;border-top:1px solid #fff}
+.lab .cex td.bad{background:color-mix(in srgb,var(--red) 34%,#000)}
+.lab .code .upf{grid-column:1/-1;border-left:0!important;border-top:1px solid var(--line)}
 .lab .upf textarea{height:210px}
-.lab .run input[type=number]{width:4.2em;min-height:44px;border:1px solid #000;border-radius:0;padding:8px 10px;background:#fff}
-.stages{list-style:none;margin:0;padding:0;border-top:1px solid #000}
-.stages li{display:grid;grid-template-columns:7.5em minmax(0,15em) minmax(0,1fr);border-bottom:1px solid #000}
+.lab .run input[type=number]{width:4.2em;min-height:44px;border:1px solid var(--line);border-radius:0;padding:8px 10px;background:var(--ash)}
+.stages{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stages li{display:grid;grid-template-columns:7.5em minmax(0,15em) minmax(0,1fr);border-bottom:1px solid var(--line)}
 .stages li:last-child{border-bottom:0}
 .stages li>*{padding:14px 24px;overflow-wrap:anywhere}
 .stages b{font-weight:500}
-.stages span{background:var(--c,#fff);border-right:1px solid #000}
+.stages span{background:color-mix(in srgb,var(--c,#000) 24%,#000);box-shadow:inset 3px 0 0 var(--c,transparent);border-right:1px solid var(--line)}
 .lab .stages p{max-width:none}
-.rep{border-top:1px solid #000}
+.rep{border-top:1px solid var(--line)}
 .rep summary{padding:14px 24px;cursor:pointer}
-.rep pre{margin:0;padding:20px 24px;background:#000;color:#fff;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
+.rep pre{margin:0;padding:20px 24px;background:#000;color:#d3ccdb;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto}
 .why{margin-top:88px;font-size:clamp(24px,2.6vw,34px);line-height:1.1;max-width:24em}
 .why+.toy,.why+.pw{margin-top:28px}
-.pw{border:1px solid #000}
+.pw{border:1px solid var(--line)}
 .pw .cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.pw .cells>div{padding:24px;background:var(--c,#fff)}
-.pw .cells>div+div{border-left:1px solid #000}
-.pw .cells>.off{background:repeating-linear-gradient(135deg,#000 0 2px,#fff 2px 9px)}
-.pw .off>*{background:#fff;width:fit-content;padding-inline:6px;margin-left:-6px}
+.pw .cells>div{padding:24px;background:color-mix(in srgb,var(--c,#000) 22%,#000);box-shadow:inset 0 3px 0 var(--c,transparent)}
+.pw .cells>div+div{border-left:1px solid var(--line)}
+.pw .cells>.off{background:repeating-linear-gradient(135deg,#4a4353 0 1px,#000 1px 9px)}
+.pw .off>*{background:#000;width:fit-content;padding-inline:6px;margin-left:-6px}
 .pw output{display:block;font-size:clamp(34px,4.6vw,64px);font-weight:500;font-stretch:125%;letter-spacing:-.03em;line-height:1.1;margin-top:18px;font-variant-numeric:tabular-nums}
-.pw .acts{padding:20px 24px;border-top:1px solid #000;gap:8px;display:flex;flex-wrap:wrap}
-.pw .show{margin-left:auto;background:var(--yellow)}
-.pw .say{padding:24px;border-top:1px solid #000;background:var(--c,#fff)}
+.pw .acts{padding:20px 24px;border-top:1px solid var(--line);gap:8px;display:flex;flex-wrap:wrap}
+.pw .show{margin-left:auto;background:var(--yellow);border-color:var(--yellow);color:#000}
+.pw .say{padding:24px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--c,#000) 22%,#000);box-shadow:inset 0 3px 0 var(--c,transparent)}
 .pw .say strong{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:500;font-stretch:125%;letter-spacing:-.02em;line-height:1.15;max-width:30em;min-height:2.3em;text-wrap:balance}
-@media(max-width:900px){.stages li{grid-template-columns:6.6em minmax(0,1fr)}.stages li>*{padding:12px 16px}.stages p{grid-column:1/-1;border-top:1px solid #000}.pw .cells{grid-template-columns:repeat(2,minmax(0,1fr))}.pw .cells>div{padding:16px}.pw .cells>div:nth-child(3){border-left:0}.pw .cells>div:nth-child(n+3){border-top:1px solid #000}.pw .show{margin-left:0}.pw .say strong{min-height:5.8em}}
-@media(max-width:900px){.lab textarea{font-size:16px;height:260px}.lab .intro,.lab .code{grid-template-columns:minmax(0,1fr)}.lab .code>div+div{border-left:0;border-top:1px solid #fff}.lab #lecRun{margin-left:0;width:100%}}
-@media(max-width:900px){#spec{max-width:190px}#openlec .top,.toy,.facts{grid-template-columns:minmax(0,1fr)}.toy>div+div{border-left:0;border-top:1px solid #000}}
+@media(max-width:900px){.stages li{grid-template-columns:6.6em minmax(0,1fr)}.stages li>*{padding:12px 16px}.stages p{grid-column:1/-1;border-top:1px solid var(--line)}.pw .cells{grid-template-columns:repeat(2,minmax(0,1fr))}.pw .cells>div{padding:16px}.pw .cells>div:nth-child(3){border-left:0}.pw .cells>div:nth-child(n+3){border-top:1px solid var(--line)}.pw .show{margin-left:0}.pw .say strong{min-height:5.8em}}
+@media(max-width:900px){.lab textarea{font-size:16px;height:260px}.lab .intro,.lab .code{grid-template-columns:minmax(0,1fr)}.lab .code>div+div{border-left:0;border-top:1px solid var(--line)}.lab #lecRun{margin-left:0;width:100%}}
+@media(max-width:900px){#spec{max-width:190px}#openlec .top,.toy,.facts{grid-template-columns:minmax(0,1fr)}.toy>div+div{border-left:0;border-top:1px solid var(--line)}}
 </style>
 <section class="sec wrap" id="openlec">
   <div class="top">
     <h2>OpenLEC verifies low-power chips</h2>
-    <p>Synthesis rewrites your logic, and low-power blocks switch off while the chip runs. OpenLEC checks the power intent, the isolation and retention cells, and the logic itself. Then it estimates timing and power, and optimizes without breaking anything. It is written in Python on top of Yosys. <a href="https://github.com/agneya-na/OpenLEC">See OpenLEC on GitHub</a></p>
+    <p>Synthesis rewrites your logic, and low-power blocks switch off while the chip runs. OpenLEC checks the power intent, the isolation and retention cells, and the logic itself. Then it estimates timing and power and optimizes the design without breaking anything. It is written in Python on top of Yosys. <a href="https://github.com/agneya-na/OpenLEC">See OpenLEC on GitHub</a></p>
   </div>
   <div class="lab" id="lab">
     <div class="intro">
@@ -198,9 +235,9 @@ nav a[aria-current=true]{border-color:var(--c)}
     </div>
     <div class="row bar" id="lecPick" role="group" aria-label="Examples"></div>
     <div class="code">
-      <div><label for="lecA">Golden design, your RTL</label><textarea id="lecA" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
-      <div><label for="lecB">Revised design, your netlist</label><textarea id="lecB" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
-      <div class="upf"><label for="lecU">Power intent in UPF, optional</label><textarea id="lecU" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div><label for="lecA">Golden design (your RTL)</label><textarea id="lecA" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div><label for="lecB">Revised design (your netlist)</label><textarea id="lecB" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+      <div class="upf"><label for="lecU">Power intent in UPF (optional)</label><textarea id="lecU" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
     </div>
     <div class="run">
       <div class="field"><label for="lecRst">Reset input</label><input type="text" id="lecRst" placeholder="none" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
@@ -217,7 +254,7 @@ nav a[aria-current=true]{border-color:var(--c)}
   <div class="toy">
     <div><h3>What you wrote</h3><svg viewBox="-8 50 160 110" id="spec" role="img" aria-label="An XOR gate with inputs a and b"></svg></div>
     <div><h3>What synthesis built</h3><p style="font-size:16px;margin-top:6px">Tap a gate to break it, or tap a and b to send signals through.</p><svg viewBox="-8 0 414 190" id="impl"></svg></div>
-    <div><h3>Every input, compared</h3><table><thead><tr><th>a</th><th>b</th><th>Wrote</th><th>Built</th></tr></thead><tbody id="truth"></tbody></table></div>
+    <div><h3>Every input compared</h3><table><thead><tr><th>a</th><th>b</th><th>Wrote</th><th>Built</th></tr></thead><tbody id="truth"></tbody></table></div>
     <div class="verdict"><strong id="verdict" aria-live="polite"></strong><button id="fix">Repair all gates</button></div>
   </div>
   <h3 class="why">Why the power intent needs checking: a block that is off sends out garbage</h3>
@@ -235,32 +272,32 @@ nav a[aria-current=true]{border-color:var(--c)}
   </div>
   <div class="facts">
     <p><b>Proof, not simulation</b>A SAT solver covers every input at once. When two designs differ, you get the exact input that shows it.</p>
-    <p><b>Power intent</b>It reads IEEE 1801 UPF files, checks them for gaps, then checks that the netlist really isolates and retains what they ask for.</p>
-    <p><b>Optimization that cannot break the design</b>Every pass is proven equal to your RTL again and has to stay within the delay and power budget. If not, it is rejected.</p>
-    <p><b>Real cell libraries</b>On your own machine, it reads Liberty files and uses OpenSTA for slack, critical path, power and area. The numbers on this page are rough estimates.</p>
-    <p><b>Works on a real CPU</b>It proves the PicoRV32 RISC-V core equal to a gate-level netlist, 1,791 compare points in about a minute.</p>
+    <p><b>Power intent</b>OpenLEC reads IEEE 1801 UPF files, checks them for gaps, and then confirms that the netlist really isolates and retains what they ask for.</p>
+    <p><b>Optimization that cannot break the design</b>After every pass, the design is proven equal to your RTL again and must stay within the delay and power budget. If it fails, the pass is rejected.</p>
+    <p><b>Real cell libraries</b>On your own machine, OpenLEC reads Liberty files and uses OpenSTA for slack, critical path, power, and area. The numbers on this page are rough estimates.</p>
+    <p><b>Tested on a real CPU</b>OpenLEC proves that the PicoRV32 RISC-V core is equal to its gate-level netlist. It checks 1,791 compare points in about a minute.</p>
     <p><b>Use it your way</b>Install it with pip, run it in Docker, or open the Windows desktop app. More than 260 tests run on every change.</p>
   </div>
 </section>
 
 </main>
-<canvas class="fade" data-from="#fff" data-to="#000" aria-hidden="true"></canvas>
+<canvas class="fade" data-from="#121015" data-to="#000000" aria-hidden="true"></canvas>
 <style>
 .build{padding-block:clamp(56px,7vw,104px)}
 .build .lead{font-size:19px;margin-top:20px}
 .flow{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:24px 48px;margin-top:40px;align-items:center}
 .flow .stage{height:clamp(320px,46vw,580px)}
-.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:32px;border-top:1px solid #fff}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:32px;border-top:1px solid var(--line)}
 .steps button{border:0;border-top:5px solid transparent;margin-top:-3px;padding:14px 8px 10px 0;text-align:left;font-size:16px}
-.steps button[aria-pressed=true]{background:none;color:#fff;border-color:var(--c)}
-.steps button:hover{border-color:#fff}
+.steps button{color:var(--smoke)}.steps button:hover{color:var(--bone);border-color:var(--edge)!important}
+.steps button[aria-pressed=true]{background:none;color:var(--bone);border-color:var(--c)!important}
 .nums{display:flex;flex-wrap:wrap;gap:20px 40px;margin:28px 0}
 .nums b{display:block;font-size:clamp(28px,3vw,42px);font-weight:500;font-stretch:112%;letter-spacing:-.02em;line-height:1.05;color:var(--c);font-variant-numeric:tabular-nums}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}.flow .stage{order:-1;height:min(52svh,92vw)}.steps{display:flex;overflow-x:auto}.steps button{flex:0 0 116px}}
 </style>
 <section class="dark wrap build" id="build">
   <h2>From Verilog to silicon</h2>
-  <p class="lead">These are the real screens and reports from my 4-bit ALU, taken through a full 45 nm flow at NSUT. Step through it, and drag to turn each stage.</p>
+  <p class="lead">These are the real screens and reports from my 4-bit ALU, which I took through a full 45 nm flow at NSUT. Step through the stages, and drag to turn each one.</p>
   <div class="steps" id="steps" role="group" aria-label="Design stages"></div>
   <div class="flow">
     <div><h3 id="stTitle" style="font-size:28px"></h3><p id="stText" style="margin-top:12px"></p><div class="nums" id="stNums"></div><button id="stPlay">Play all seven stages</button></div>
@@ -268,19 +305,19 @@ nav a[aria-current=true]{border-color:var(--c)}
   </div>
 
   <style>
-  .alu{border-top:1px solid #fff;margin-top:72px;padding-top:56px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:32px 48px}
+  .alu{border-top:1px solid var(--line);margin-top:72px;padding-top:56px;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:32px 48px}
   .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin-top:24px}
   .ops button{padding:6px 4px;font-size:15px}
   .ops button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:#000}
   .word{display:grid;grid-template-columns:28px minmax(0,1fr) 116px;gap:12px;align-items:center;margin-bottom:14px}
   .word>b{font-weight:500;font-size:24px}
   .bits{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
-  .bits button,.bits i{display:grid;place-items:center;min-height:44px;padding:0;font-style:normal;font-size:16px;border:1px solid #fff;font-variant-numeric:tabular-nums}
+  .bits button,.bits i{display:grid;place-items:center;min-height:44px;padding:0;font-style:normal;font-size:16px;border:1px solid var(--edge);font-variant-numeric:tabular-nums}
   .bits button.on,.bits .on{background:var(--c);border-color:var(--c);color:#000}
   .word output{font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
-  .out{border-top:1px solid #fff;padding-top:20px;margin-top:20px}
+  .out{border-top:1px solid var(--line);padding-top:20px;margin-top:20px}
   .flags{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px}
-  .flags span{display:flex;gap:8px;align-items:center}.flags i{width:16px;height:16px;border:1px solid #fff;border-radius:50%}.flags .on i{background:var(--red);border-color:var(--red)}
+  .flags span{display:flex;gap:8px;align-items:center}.flags i{width:16px;height:16px;border:1px solid var(--edge);border-radius:50%}.flags .on i{background:var(--red);border-color:var(--red)}
   @media(max-width:900px){.alu{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:600px){.bits{grid-template-columns:repeat(8,minmax(0,1fr))}.word{grid-template-columns:20px minmax(0,1fr)}.word output{grid-column:2;text-align:left}}
   </style>
@@ -294,29 +331,29 @@ nav a[aria-current=true]{border-color:var(--c)}
     </div>
   </div>
 </section>
-<canvas class="fade" data-from="#000" data-to="#fff" aria-hidden="true"></canvas>
+<canvas class="fade" data-from="#000000" data-to="#121015" aria-hidden="true"></canvas>
 <main class="light">
 <style>
 .scale{position:relative;height:190px;margin:36px 0 24px;border-bottom:0}
-.scale .ax{position:absolute;left:0;right:0;top:94px;border-top:1px solid #000}
-.scale .tick{position:absolute;top:90px;height:9px;border-left:1px solid #000;font-size:14px}
+.scale .ax{position:absolute;left:0;right:0;top:94px;border-top:1px solid var(--line)}
+.scale .tick{position:absolute;top:90px;height:9px;border-left:1px solid var(--line);font-size:14px}
 .scale .tick span{position:absolute;top:12px;left:0;transform:translateX(-50%);white-space:nowrap}
 .scale .tick:first-of-type span{transform:none}.scale .tick:last-of-type span{transform:translateX(-100%)}
 .scale .pt{position:absolute;top:94px;width:0;height:0;cursor:pointer}
-.scale .pt i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;background:var(--c);border:1px solid #000;transition:transform .2s}
+.scale .pt i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;background:var(--c);border:1px solid var(--line);transition:transform .2s}
 .scale .pt b{position:absolute;white-space:nowrap;font-weight:500;font-size:16px;line-height:1.25;bottom:32px;transform:translateX(-50%);text-align:center}
 .scale .pt.lo b{bottom:auto;top:42px}
-.scale .pt::before{content:"";position:absolute;left:0;border-left:1px solid #000;height:20px;bottom:10px}.scale .pt.lo::before{bottom:auto;top:10px;height:30px}
+.scale .pt::before{content:"";position:absolute;left:0;border-left:1px solid var(--line);height:20px;bottom:10px}.scale .pt.lo::before{bottom:auto;top:10px;height:30px}
 .scale .pt:first-of-type b{transform:translateX(-24px);text-align:left}.scale .pt.on i{transform:scale(1.8)}
-.circ h3::before{content:"";display:inline-block;width:14px;height:14px;background:var(--c);border:1px solid #000;margin-right:12px}
+.circ h3::before{content:"";display:inline-block;width:14px;height:14px;background:var(--c);border:1px solid var(--line);margin-right:12px}
 .circ.on{box-shadow:inset 0 6px 0 var(--c)}
 @media(max-width:700px){.scale .pt b em{display:none}}
 .scale em{font-style:normal;font-weight:400;display:block}
-.circ{border-top:1px solid #000;display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.6fr));gap:8px 32px;padding-block:28px;align-items:start}
+.circ{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,.6fr));gap:8px 32px;padding-block:28px;align-items:start}
 .circ p{font-size:16px;margin-top:8px;max-width:44ch}
 .circ dl{margin:0;display:contents}
 .circ dd{margin:0;font-size:clamp(24px,2.5vw,34px);font-weight:500;font-stretch:112%;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
-.circ dt{font-size:15px;line-height:1.35;margin-top:6px}
+.circ dt{color:var(--smoke);font-size:15px;line-height:1.35;margin-top:6px}
 .circ dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 @media(max-width:900px){.circ{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}.circ>div:first-child{grid-column:1/-1}}
 @media(max-width:480px){.circ dd{font-size:20px;font-stretch:88%;white-space:nowrap}.circ dt{font-size:14px}}
@@ -326,25 +363,26 @@ nav a[aria-current=true]{border-color:var(--c)}
   <div class="scale" id="scale" aria-hidden="true"></div>
   <div id="circList"></div>
   <div class="panel beat">
-    <div class="sunhead"><h3>What a 100 Hz filter does for a heartbeat</h3><p>A heartbeat is slow and most noise is fast. A low-pass filter keeps the first and drops the second, which is why I designed one that runs on 2.4 nW.</p></div>
+    <div class="sunhead"><h3>What a 100 Hz filter does for a heartbeat</h3><p>A heartbeat is slow, and most noise is fast. A low-pass filter keeps the first and drops the second. I designed one that runs on 2.4 nW.</p></div>
     <canvas id="beat" role="img" aria-label="A noisy heartbeat signal above, and the same signal after the filter below"></canvas>
     <div class="ctl"><div><label for="hiss">Noise</label><input type="range" id="hiss" min="0" max="100" value="55"></div><button id="filt" aria-pressed="true">Filter is on</button></div>
-    <p class="note">A sample heartbeat, filtered here by a simulated filter with the same order and cutoff as mine.</p>
+    <p class="note">This is a sample heartbeat, passed through a simulated filter with the same order and cutoff as mine.</p>
   </div>
 </section>
 
 <style>
-#boards{border-top:1px solid #000}
+#board canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+#boards{border-top:1px solid var(--line)}
 .bgrid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr);gap:32px 48px;margin-top:40px;align-items:start}
 .bgrid .stage{height:min(760px,56vw,calc(100svh - 90px));min-height:340px;position:sticky;top:70px}
 .side{display:flex;flex-direction:column;gap:24px;align-items:flex-start}
-.part{border:1px solid #000;padding:16px;width:100%;min-height:104px}
+.part{border:1px solid var(--line);padding:16px;width:100%;min-height:104px}
 .morse{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .morse #key{background:var(--red);border-color:var(--red);color:#000;touch-action:none;user-select:none;-webkit-user-select:none;min-height:56px;font-weight:500}
-.morse #key.down{background:#000;color:#fff}
-.morse p{grid-column:1/-1;border-bottom:1px solid #000;height:44px;display:flex;align-items:center;font-size:22px;font-weight:500;font-stretch:112%;overflow:hidden;white-space:nowrap}
+.morse #key.down{background:#000;color:var(--red)}
+.morse p{grid-column:1/-1;border-bottom:1px solid var(--line);height:44px;display:flex;align-items:center;font-size:22px;font-weight:500;font-stretch:112%;overflow:hidden;white-space:nowrap}
 .morse[hidden]{display:none}
-.sun,.panel{background:#000;color:#fff;--fg:#fff;--bg:#000}
+.sun,.panel,.part{background:#000}.sun,.panel{border:1px solid var(--line)}
 .panel{padding:clamp(20px,3vw,40px);margin-top:72px}
 .sun{padding:18px;width:100%}.sun p{min-height:5em;font-size:16px;margin-bottom:12px}.sun[hidden]{display:none}.sun label{font-size:15px}
 #sunTime::-webkit-slider-thumb{background:var(--yellow)}#sunTime::-moz-range-thumb{background:var(--yellow)}
@@ -357,7 +395,7 @@ nav a[aria-current=true]{border-color:var(--c)}
 #filt[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#000}
 
 .sun svg{display:block;width:100%;height:210px;touch-action:pan-y;cursor:crosshair;margin-bottom:12px}
-.sun svg text{fill:#fff;font-size:14px}
+.sun svg text{fill:var(--smoke);font-size:14px}
 .sun input::-webkit-slider-thumb{background:var(--orange)}.sun input::-moz-range-thumb{background:var(--orange)}
 @media(max-width:900px){.sunhead{grid-template-columns:minmax(0,1fr)}}
 .part b{display:block;font-weight:500;font-size:21px;font-stretch:112%}
@@ -384,17 +422,17 @@ nav a[aria-current=true]{border-color:var(--c)}
       <div style="width:100%"><label for="boardSep" id="sepText">Lift the parts</label><input type="range" id="boardSep" min="0" max="100" value="0"></div>
       <button id="flip">Turn it over</button>
       <a id="boardLink" href="https://github.com/agneya-na/Twilight-Based-Street-Light-Control">See this project on GitHub</a>
-      <p class="note" id="credit" hidden>Part models from the KiCad library, CC BY-SA 4.0.</p>
+      <p class="note" id="credit" hidden>The part models come from the KiCad library (CC BY-SA 4.0).</p>
     </div>
     <div class="stage" id="board" tabindex="0" role="img" aria-label="Interactive 3D model of a circuit board. Drag, or use the arrow keys, to turn it."></div>
   </div>
 </section>
 
 </main>
-<canvas class="fade" data-from="#fff" data-to="#000" aria-hidden="true"></canvas>
+<canvas class="fade" data-from="#121015" data-to="#000000" aria-hidden="true"></canvas>
 <style>
 #research{padding-block:clamp(48px,6vw,96px)}
-#memory{border-top:1px solid #fff;margin-top:40px;padding-top:40px}
+#memory{border-top:1px solid var(--line);margin-top:40px;padding-top:40px}
 #memory>h3{font-size:24px;font-stretch:105%;line-height:1.25}
 .mem{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:32px 64px;margin-top:28px;align-items:center}
 .mem svg{display:block;width:100%;max-width:400px;height:auto;margin-top:20px}
@@ -417,7 +455,7 @@ nav a[aria-current=true]{border-color:var(--c)}
 .gap .e i:first-child{background:var(--blue)}.gap .e i:last-child{background:var(--violet)}
 .gap b{display:block;font-size:42px;font-weight:500;font-stretch:112%;letter-spacing:-.02em;line-height:1;margin-bottom:6px;color:var(--yellow)}
 #sniff{background:var(--yellow);border-color:var(--yellow);color:#000;font-weight:500}
-.second{border-top:1px solid #fff;margin-top:64px;padding-top:40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 56px}
+.second{border-top:1px solid var(--line);margin-top:64px;padding-top:40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 56px}
 .second h3{font-stretch:105%;font-size:24px;line-height:1.25}
 @media(max-width:900px){.paper,.second{grid-template-columns:minmax(0,1fr)}.paper .stage{height:min(50svh,92vw)}}
 </style>
@@ -427,29 +465,29 @@ nav a[aria-current=true]{border-color:var(--c)}
     <div class="stage" id="sensor" tabindex="0" role="img" aria-label="3D model of a tin disulfide sheet and an ammonia molecule. Drag, or use the arrow keys, to turn it."></div>
     <div>
       <h3><a href="https://iopscience.iop.org/article/10.1088/1402-4896/ae7035">Machine Learning-Integrated DFT Framework for Non-Invasive Liver Disease Detection Using SnS<sub>2</sub>-Based Gas Sensor</a></h3>
-      <p>When the liver struggles, ammonia shows up in the breath. This paper simulates a sheet of tin disulfide that notices it: once ammonia lands, the band gap narrows and the sheet conducts better.</p>
+      <p>When the liver struggles, ammonia shows up in the breath. This paper simulates a sheet of tin disulfide that notices it: once ammonia lands, the band gap narrows, and the sheet conducts better.</p>
       <div class="gap"><div class="e" id="gapBar" style="--g:95px"><i></i><span></span><i></i></div><div><b id="gapVal">1.549 eV</b>band gap <span id="gapWhen">with a clean sheet</span></div></div>
       <button id="sniff">Land the ammonia</button>
-      <p>First author, with M. Raj, A. Aggarwal, K. Kulshreshtha and N. Goel. Physica Scripta, vol. 101, no. 23, 236002 (2026).</p>
+      <p>I am the first author, with M. Raj, A. Aggarwal, K. Kulshreshtha, and N. Goel. Physica Scripta, vol. 101, no. 23, 236002 (2026).</p>
     </div>
   </div>
   <div class="second">
     <h3><a href="https://link.springer.com/chapter/10.1007/978-981-92-4005-0_20">Transimpedance-Mode DTMOS MOSFET-C Band-Pass Filter with Wide Center-Frequency Tunability</a></h3>
-    <p>With K. Bisht, M. Kumar, U. Ashraf, R. Das and B. Aggarwal. 2nd International Conference on Advanced Materials for Sustainable Innovations (2026).</p>
+    <p>With K. Bisht, M. Kumar, U. Ashraf, R. Das, and B. Aggarwal. 2nd International Conference on Advanced Materials for Sustainable Innovations (2026).</p>
   </div>
   <div class="second" style="margin-top:40px">
     <h3>A Reconfigurable 16-Bit Vedic Multiplier with Runtime Multi-Topology Selection for High-Performance and Low-Power Applications</h3>
-    <p>Provisionally accepted at NICEDT 2027. With N. Kumar, C. Kumar, V. Thakur and M. Kumar.</p>
+    <p>Provisionally accepted at NICEDT 2027. With N. Kumar, C. Kumar, V. Thakur, and M. Kumar.</p>
   </div>
 <div id="memory">
-  <h3>The memtranstor, and the butterfly it draws</h3>
+  <h3>The memtranstor and the butterfly it draws</h3>
   <div class="mem">
     <div>
       <p id="memText" aria-live="polite" style="font-size:19px;min-height:7.8em"></p>
       <svg id="quad" viewBox="30 0 380 325"></svg>
     </div>
     <div>
-      <canvas id="loop" role="img" aria-label="Nested loops that cross at the centre, like the wings of a butterfly"></canvas>
+      <canvas id="loop" role="img" aria-label="Nested loops that cross at the center, like the wings of a butterfly"></canvas>
       <div class="two"><div><label for="mf">Frequency</label><input type="range" id="mf" min="0" max="100" value="0"></div><div><label for="mb">Bias</label><input type="range" id="mb" min="-100" max="100" value="0"></div></div>
     </div>
   </div>
@@ -460,25 +498,25 @@ nav a[aria-current=true]{border-color:var(--c)}
   </div>
 </div>
 </section>
-<canvas class="fade" data-from="#000" data-to="#fff" aria-hidden="true"></canvas>
+<canvas class="fade" data-from="#000000" data-to="#121015" aria-hidden="true"></canvas>
 <main class="light">
 
 <style>
 .ab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:48px 56px;margin-top:64px}
 .ab h3{margin-bottom:16px}
-.ab li{padding-block:14px;border-top:1px solid #000}
+.ab li{padding-block:14px;border-top:1px solid var(--line)}
 .ab li b{font-weight:500;display:block}
 @media(max-width:900px){.ab{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec wrap" id="about">
   <h2>About</h2>
-  <p style="font-size:clamp(22px,2.7vw,36px);line-height:1.3;max-width:34em;margin-top:32px">I study electronics engineering at Netaji Subhas University of Technology in New Delhi, specializing in VLSI design. I want to build low-power chips that read signals from the body, and take them all the way to tapeout.</p>
+  <p style="font-size:clamp(22px,2.7vw,36px);line-height:1.3;max-width:34em;margin-top:32px">I study electronics engineering at Netaji Subhas University of Technology in New Delhi, specializing in VLSI design. I want to build low-power chips that read signals from the body and take them all the way to tapeout.</p>
   <div class="ab">
     <div><h3>Experience and education</h3><ul>
         <li><b>Ministry of Electronics and IT, New Delhi</b>Summer intern at the STQC Directorate, May to July 2026. Studied how digital forensics labs are assessed and notified under Section 79A of the IT Act.</li>
         <li><b>UnitedLex</b>Trainee intern in semiconductor engineering, February to April 2026. Designed a tunable band-pass filter and a Vedic multiplier.</li>
-        <li><b>Open-Source TCAD Community, India</b>Contributor, ongoing. Implementing a 1-D p-n junction in a device simulator led by Prof. Tarun Kumar Agarwal, IIT Gandhinagar.</li>
-        <li><b>Netaji Subhas University of Technology</b>B.Tech. in Electronics Engineering (VLSI Design and Technology), 2024 to 2028. Top 15% of the branch. Took a 4-bit and a 16-bit ALU from Verilog to layout.</li>
+        <li><b>Open-Source TCAD Community, India</b>Current contributor. Implementing a 1-D p-n junction in a device simulator led by Prof. Tarun Kumar Agarwal, IIT Gandhinagar.</li>
+        <li><b>Netaji Subhas University of Technology</b>B.Tech. in Electronics Engineering (VLSI Design and Technology), 2024 to 2028. Top 15% of the branch. Took a 4-bit ALU and a 16-bit ALU from Verilog to layout.</li>
       </ul></div>
     <div><h3>Tools I work with</h3><ul>
         <li><b>Analog</b>Cadence Virtuoso and Spectre, LTspice, Ngspice, Xschem, KLayout</li>
@@ -486,25 +524,27 @@ nav a[aria-current=true]{border-color:var(--c)}
         <li><b>Software and machine learning</b>Python, C, C++, MATLAB, PyTorch, TensorFlow, LangChain, LangGraph</li>
       </ul></div>
     <div><h3>Selections and roles</h3><ul>
-        <li>Qiskit Global Summer School 2026, selected</li>
-        <li>Offers from the CSIR-CEERI internship and the IISc Electrical Engineering Summer School, 2026</li>
-        <li>PM-YASASVI Top Class Education Scheme scholarship</li>
-        <li>Library Advisory Committee, NSUT: the only B.Tech. representative, for a library serving more than 10,000 students</li>
-        <li>Core committee, BIS NSUT Chapter</li>
+        <li>Selected for Qiskit Global Summer School 2026</li>
+        <li>Offers from the CSIR-CEERI internship and the IISc Electrical Engineering Summer School in 2026</li>
+        <li>Scholarship under the PM-YASASVI Top Class Education Scheme</li>
+        <li>The only B.Tech. representative on the NSUT Library Advisory Committee, for a library that serves more than 10,000 students</li>
+        <li>Core committee member of the BIS NSUT Chapter</li>
       </ul></div>
   </div>
 </section>
 </main>
 
-<canvas class="fade" data-from="#fff" data-to="#000" aria-hidden="true"></canvas>
+<canvas class="fade" data-from="#121015" data-to="#000000" aria-hidden="true"></canvas>
 <style>
 #copy:hover{background:var(--yellow);border-color:var(--yellow);color:#000}
-#contact{padding-block:clamp(48px,7vw,104px) 40px}
+#contact{position:relative;overflow:hidden}#contact>:not(canvas){position:relative}
+#contact{padding-block:clamp(48px,7vw,104px) clamp(150px,22vw,300px)}
 #contact .mail{font-size:clamp(22px,4.6vw,68px);font-weight:500;font-stretch:112%;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere;margin:28px 0;max-width:none;user-select:all}
 .links{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
 </style>
 <footer class="dark wrap" id="contact">
-  <h2 style="font-size:clamp(32px,4.4vw,56px)">Working on low-power or biomedical chips? Write to me.</h2>
+  <canvas id="horizon" aria-hidden="true"></canvas>
+  <h2 style="font-size:clamp(32px,4.4vw,56px)">Working on low-power or biomedical chips? Reach out to me.</h2>
   <p class="mail" id="mail">kasera.vansh.943@gmail.com</p>
   <div class="links"><button id="copy">Copy email address</button><a href="https://www.linkedin.com/in/kaseravansh">LinkedIn</a><a href="https://github.com/agneya-na">GitHub</a><a href="#top">Back to the top</a></div>
 </footer>
@@ -514,9 +554,12 @@ nav a[aria-current=true]{border-color:var(--c)}
 <script src="boards.js"></script>
 <script src="chips.js"></script>
 <script src="parts3d.js"></script>
+<script src="chip3d.js"></script>
 <script src="viewer.js"></script>
 <script src="main.js"></script>
 <script src="bench.js"></script>
+<script src="void.js"></script>
+<script src="story.js"></script>
 <script src="lec-examples.js"></script>
 <script src="lec.js"></script>
 </body>

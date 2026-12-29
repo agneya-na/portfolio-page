@@ -1,0 +1,69 @@
+/* The dying light: the eclipse that hangs over the story and the contact section, and smoke between the sections. */
+{
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- smoke where one section sinks into the next ---------- */
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+const fbm = (x, y) => noise(x, y) * .53 + noise(x * 2.1, y * 2.1 + 9) * .27 + noise(x * 4.3, y * 4.3 + 21) * .13 + noise(x * 8.9, y * 8.9 + 47) * .07;
+const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const paint = () => document.querySelectorAll('.fade').forEach((c, k) => {
+  const px = 3, W = Math.ceil(c.clientWidth / px), H = Math.ceil(c.clientHeight / px); if (!W || c.width === W) return;
+  c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), A = rgb(c.dataset.from), B = rgb(c.dataset.to), S = [92, 84, 104], G = [230, 178, 76];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const y = j / (H - 1), u = i * px / 230 + k * 31, warp = fbm(u * 1.4, y * 1.1 + k * 7);
+    const n = fbm(u * 2.2 + warp * 2.6, y * 1.5 - warp * 1.9), hold = Math.min(1, Math.min(y, 1 - y) * 5), pull = (y - .5 + (n - .5) * 1.5) * 2.4 + .5, edge = Math.max(0, Math.min(1, pull * hold + Math.round(y) * (1 - hold))), m = edge * edge * (3 - 2 * edge);
+    const veil = hold * Math.sin(Math.PI * y) ** 1.6 * Math.max(0, 1 - Math.abs(m - .5) * 2) * (.18 + n * .5), lit = Math.max(0, i / W - .55) / .45, q = (j * W + i) * 4, grain = (hash(i, j + k * 99) - .5) * 5;
+    for (let e = 0; e < 3; e++) im.data[q + e] = A[e] + (B[e] - A[e]) * m + (S[e] * (1 - lit * .6) + G[e] * lit * .5) * veil + grain * veil * 2;
+    im.data[q + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+});
+paint(); addEventListener('resize', paint);
+
+/* ---------- the eclipse ---------- */
+const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
+const CORONA = `
+float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }
+float fbm(vec2 p){ float s=0.,a=.5; for(int i=0;i<5;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+vec3 corona(vec2 q, vec2 lean, float t, float thin, float dawn){
+  float d=length(q); vec2 e=q/max(d,1e-3);
+  float side=.5+.5*dot(e,normalize(vec2(.72,.69)+lean)), keep=.05+.95*pow(side,2.6-1.6*dawn);
+  vec2 warp=vec2(fbm(e*2.3+vec2(d*1.2,t*.05)),fbm(e*2.3+vec2(4.-t*.04,d*1.4)));
+  float hair=fbm(e*3.4+warp*1.7+vec2(0.,d*.55-t*.05)), ink=smoothstep(.40,.66,fbm(q*1.5+warp*2.4-e*t*.06))*(1.-.6*dawn);
+  float o=max(d-1.,0.), halo=exp(-o*4.6)*(.25+1.25*hair*hair*2.)+.16*exp(-o*1.7);
+  float rim=exp(-abs(d-1.)*thin)*(1.-.35*ink), body=smoothstep(.985,1.004,d);
+  vec3 gold=vec3(.93,.68,.27), pale=vec3(1.,.93,.76), dusk=vec3(.30,.25,.36);
+  vec3 c=gold*halo*keep*(1.-.86*ink)*body*(.78+dawn);
+  c+=mix(gold,pale,pow(keep,1.5))*rim*pow(keep,1.25)*(1.15+dawn);
+  c+=dusk*body*exp(-o*1.5)*ink*hair*.42+dusk*(1.-body)*smoothstep(.35,1.,d)*hair*.16;
+  return c; }`;
+window.CORONA = CORONA; // story.js hangs the same eclipse in its sky
+const FRAG = `precision highp float; uniform vec2 size,mid,lean; uniform float R,t,power,thin; ${CORONA}
+void main(){ vec2 q=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y)-mid; q.y=-q.y; vec3 c=corona(q/R,lean,t,thin,0.)*power;
+  gl_FragColor=vec4(c+(h(gl_FragCoord.xy+fract(t))-.5)/200.,1.); }`;
+
+const eclipse = (cv, place) => {
+  // Drawn off screen and copied, because some browsers clip a WebGL canvas that scrolls under the menu
+  const off = document.createElement('canvas'), gl = off.getContext('webgl', { antialias: false, alpha: false }), page = cv.getContext('2d', { alpha: false }); if (!gl) return;
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }, P = gl.createProgram();
+  gl.attachShader(P, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(P, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) return; gl.useProgram(P);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(P, 0, 'p'); gl.linkProgram(P); gl.useProgram(P); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = {}; ['size', 'mid', 'lean', 'R', 't', 'power', 'thin'].forEach(k => u[k] = gl.getUniformLocation(P, k));
+  let raf = 0, seen = false, last = 0; const lean = [0, 0], want = [0, 0];
+  const frame = (now) => {
+    raf = 0; if (!seen) return; if (!still) raf = requestAnimationFrame(frame); if (now - last < 32 && !still) return; last = now;
+    const k = Math.min(1.25, devicePixelRatio || 1), w = Math.round(cv.clientWidth * k), h = Math.round(cv.clientHeight * k); if (!w || !h) return;
+    if (cv.width !== w || cv.height !== h) { cv.width = off.width = w; cv.height = off.height = h; gl.viewport(0, 0, w, h); }
+    const o = place(cv); lean[0] += (want[0] - lean[0]) * .04; lean[1] += (want[1] - lean[1]) * .04;
+    gl.uniform2f(u.size, w, h); gl.uniform2f(u.mid, o.x * k, o.y * k); gl.uniform2f(u.lean, ...lean); gl.uniform1f(u.R, o.r * k); gl.uniform1f(u.thin, Math.max(60, o.r * .34)); gl.uniform1f(u.power, o.power); gl.uniform1f(u.t, still ? 12 : now / 1000);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); page.drawImage(off, 0, 0);
+  };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }).observe(cv); new ResizeObserver(wake).observe(cv);
+  // The light leans a little toward the pointer
+  if (!still) cv.parentNode.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const b = cv.getBoundingClientRect(); want[0] = ((e.clientX - b.left) / b.width - .5) * 1.1; want[1] = (.5 - (e.clientY - b.top) / b.height) * 1.1; });
+};
+eclipse(document.querySelector('#horizon'), (cv) => { const w = cv.clientWidth, h = cv.clientHeight, r = Math.max(w * .62, 520); return { x: w * .5, y: h * .74 + r, r, power: .8 }; });
+}

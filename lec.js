@@ -50,7 +50,7 @@ const findTop = () => {
   const a = modules(A.value), b = modules(B.value);
   if (!a.length || !b.length) return { why: `The ${a.length ? 'revised' : 'golden'} side has no module yet.` };
   const both = a.filter(n => b.includes(n));
-  if (!both.length) return { why: `Both sides need a top module with the same name. The golden side has ${a.join(', ')} and the revised side has ${b.join(', ')}.` };
+  if (!both.length) return { why: `Both sides need a top module with the same name. The golden side has ${a.join(', ')}, and the revised side has ${b.join(', ')}.` };
   const used = (n, v) => new RegExp(`(?<!\\bmodule\\s+)\\b${n}\\s+(#|\\w+\\s*\\()`).test(plain(v));
   return { top: both.find(n => !used(n, A.value) && !used(n, B.value)) ?? both[0] };
 };
@@ -122,7 +122,7 @@ const draw = (s, now) => {
   rows.innerHTML = STAGES.map(([title, names, read]) => {
     const first = order.indexOf(names[0]), last = order.indexOf(names.at(-1));
     let [state, text] = at > last ? read(s) ?? ['Not run', 'An earlier step stopped the run.'] : at >= first ? ['Working', ''] : ['Waiting', ''];
-    return `<li><span style="--c:${TINT[state] ?? '#fff'}">${state}</span><b>${title}</b><p>${esc(text)}</p></li>`;
+    return `<li><span style="--c:${TINT[state] ?? 'transparent'}">${state}</span><b>${title}</b><p>${esc(text)}</p></li>`;
   }).join(''); rows.hidden = false;
 };
 
@@ -189,17 +189,17 @@ load(0);
   const cell = (id, text, color, off) => { const o = $(id); o.textContent = text; o.parentNode.style.setProperty('--c', color); o.parentNode.classList.toggle('off', !!off); };
   const paint = () => {
     const bad = s.count === null, leak = !s.iso && bad;
-    cell('#pwShadow', s.shadow ?? 'empty', '#fff');
-    cell('#pwCore', s.on ? s.count ?? X : 'off', !s.on ? '#fff' : bad ? BAD : OK, !s.on);
+    cell('#pwShadow', s.shadow ?? 'empty', 'transparent');
+    cell('#pwCore', s.on ? s.count ?? X : 'off', !s.on ? 'transparent' : bad ? BAD : OK, !s.on);
     $('#pwCoreSay').textContent = !s.on ? 'No power' : bad ? 'Garbage after waking up' : 'Counting';
-    cell('#pwIso', s.iso ? '0' : 'open', s.iso ? BUSY : '#fff'); $('#pwIsoSay').textContent = s.iso ? 'Holds the output at 0' : 'Lets the count through';
-    cell('#pwOut', s.iso ? 0 : s.count ?? X, leak ? BAD : s.iso ? '#fff' : OK);
+    cell('#pwIso', s.iso ? '0' : 'open', s.iso ? BUSY : 'transparent'); $('#pwIsoSay').textContent = s.iso ? 'Holds the output at 0' : 'Lets the count through';
+    cell('#pwOut', s.iso ? 0 : s.count ?? X, leak ? BAD : s.iso ? 'transparent' : OK);
     const [say, c] = leak ? ['Garbage is reaching the rest of the chip. OpenLEC reports this as an isolation leak.', BAD]
       : !s.on && s.shadow === null ? ['The output is safe, but the count is gone. OpenLEC reports registers that are never saved.', BUSY]
       : !s.on ? ['Safely off. The output is held at 0, and the count is saved.', OK]
       : bad ? ['Power is back, but the block woke up with garbage. Restore the count before you open the clamp.', BUSY]
-      : s.iso ? ['The output is clamped, so the block can be switched off or connected again.', '#fff']
-      : ['The block is running. Try switching it off.', '#fff'];
+      : s.iso ? ['The output is clamped, so the block can be switched off or connected again.', 'transparent']
+      : ['The block is running. Try switching it off.', 'transparent'];
     if ($('#pwSay').textContent !== say) $('#pwSay').textContent = say; $('#pwSay').parentNode.style.setProperty('--c', c);
     const b = (a) => $(`#pw [data-a=${a}]`);
     b('iso').textContent = s.iso ? 'Open the clamp' : 'Clamp the output'; b('iso').setAttribute('aria-pressed', s.iso);
