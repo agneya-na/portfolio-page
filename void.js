@@ -2,33 +2,33 @@
 {
 const still = document.documentElement.classList.contains('calm');
 
-/* ---------- smoke where one section sinks into the next ---------- */
-const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
-const fbm = (x, y) => noise(x, y) * .53 + noise(x * 2.1, y * 2.1 + 9) * .27 + noise(x * 4.3, y * 4.3 + 21) * .13 + noise(x * 8.9, y * 8.9 + 47) * .07;
-const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const paint = () => document.querySelectorAll('.fade').forEach((c, k) => {
-  const px = 3, W = Math.ceil(c.clientWidth / px), H = Math.ceil(c.clientHeight / px); if (!W || c.width === W) return;
-  c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), A = rgb(c.dataset.from), B = rgb(c.dataset.to), S = [92, 84, 104], G = [230, 178, 76];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const y = j / (H - 1), u = i * px / 230 + k * 31, warp = fbm(u * 1.4, y * 1.1 + k * 7);
-    const n = fbm(u * 2.2 + warp * 2.6, y * 1.5 - warp * 1.9), hold = Math.min(1, Math.min(y, 1 - y) * 5), pull = (y - .5 + (n - .5) * 1.5) * 2.4 + .5, edge = Math.max(0, Math.min(1, pull * hold + Math.round(y) * (1 - hold))), m = edge * edge * (3 - 2 * edge);
-    const veil = hold * Math.sin(Math.PI * y) ** 1.6 * Math.max(0, 1 - Math.abs(m - .5) * 2) * (.18 + n * .5), lit = Math.max(0, i / W - .55) / .45, q = (j * W + i) * 4, grain = (hash(i, j + k * 99) - .5) * 5;
-    for (let e = 0; e < 3; e++) im.data[q + e] = A[e] + (B[e] - A[e]) * m + (S[e] * (1 - lit * .6) + G[e] * lit * .5) * veil + grain * veil * 2;
-    im.data[q + 3] = 255;
-  }
-  x.putImageData(im, 0, 0);
-});
-paint(); addEventListener('resize', paint);
-
-/* ---------- the eclipse ---------- */
-const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
-// Cloud noise is drawn once here and looked up in the shaders, which keeps them quick to start on small graphics chips
+/* ---------- cloud noise ---------- */
+// Drawn once and looked up everywhere, in the smoke here and in the shaders, which keeps the page quick to start
 const TILE = 256, NOISE = (() => { const sum = new Float32Array(TILE * TILE), out = new Uint8Array(TILE * TILE);
   for (let o = 0, a = .5; o < 4; o++, a *= .5) { const n = 16 << o, step = TILE / n, g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = Math.random() * a;
     const ease = new Float32Array(step); for (let i = 0; i < step; i++) { const p = i / step; ease[i] = p * p * (3 - 2 * p); }
     for (let y = 0; y < TILE; y++) { const j = (y / step | 0), f = ease[y % step], r0 = j * n, r1 = (j + 1) % n * n; for (let x = 0; x < TILE; x++) { const i = x / step | 0, i1 = (i + 1) % n, e = ease[x % step], p = g[r0 + i], q = g[r1 + i], u = p + (g[r0 + i1] - p) * e, v = q + (g[r1 + i1] - q) * e; sum[y * TILE + x] += u + (v - u) * f; } } }
   for (let i = 0; i < out.length; i++) out[i] = sum[i] * 255; return out; })();
+
+/* ---------- smoke where one section sinks into the next ---------- */
+const M = TILE - 1, fbm = (x, y) => { x *= 16; y *= 16; const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = (j & M) * TILE, b = (j + 1 & M) * TILE, c = i & M, d = i + 1 & M; return ((NOISE[a + c] * (1 - u) + NOISE[a + d] * u) * (1 - v) + (NOISE[b + c] * (1 - u) + NOISE[b + d] * u) * v) / 240; };
+const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const paint = (c, k) => {
+  const px = 3, W = Math.ceil(c.clientWidth / px), H = Math.ceil(c.clientHeight / px); if (!W || c.width === W) return;
+  c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), A = rgb(c.dataset.from), B = rgb(c.dataset.to), S = [92, 84, 104], G = [230, 178, 76];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const y = j / (H - 1), u = i * px / 230 + k * 31, warp = fbm(u * 1.4, y * 1.1 + k * 7);
+    const n = fbm(u * 2.2 + warp * 2.6, y * 1.5 - warp * 1.9), hold = Math.min(1, Math.min(y, 1 - y) * 5), pull = (y - .5 + (n - .5) * 1.5) * 2.4 + .5, edge = Math.max(0, Math.min(1, pull * hold + Math.round(y) * (1 - hold))), m = edge * edge * (3 - 2 * edge);
+    const veil = hold * Math.sin(Math.PI * y) ** 1.6 * Math.max(0, 1 - Math.abs(m - .5) * 2) * (.18 + n * .5), lit = Math.max(0, i / W - .55) / .45, q = (j * W + i) * 4;
+    for (let e = 0; e < 3; e++) im.data[q + e] = A[e] + (B[e] - A[e]) * m + (S[e] * (1 - lit * .6) + G[e] * lit * .5) * veil + (Math.random() - .5) * 10 * veil;
+    im.data[q + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+};
+{ const bands = [...document.querySelectorAll('.fade')], near = new Set(), io = new IntersectionObserver(es => es.forEach(e => { const k = bands.indexOf(e.target); if (e.isIntersecting) { near.add(k); paint(e.target, k); } else near.delete(k); }), { rootMargin: '300px' }); bands.forEach(c => io.observe(c)); addEventListener('resize', () => near.forEach(k => paint(bands[k], k))); }
+
+/* ---------- the eclipse ---------- */
+const VERT = 'attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }';
 const CORONA = `uniform sampler2D cloud;
 float h(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float fbm(vec2 p){ return texture2D(cloud,p/16.).r; }

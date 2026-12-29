@@ -362,8 +362,8 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   tape();
 
   /* sensor */
-  const sensor = new Viewer($('#sensor'), { bg: '#000', yaw: .35, tilt: 1.12, sep: 0, pad: .95, start: () => sensor.show(tin) }), tin = sheetOfTin(); let landed = false;
-  $('#sniff').onclick = () => { landed = !landed; tin.want = landed ? 4.6 : 12; $('#sniff').textContent = landed ? 'Blow it away' : 'Land the ammonia'; $('#gapBar').style.setProperty('--g', landed ? '46px' : '95px'); $('#gapVal').textContent = landed ? '0.753 eV' : '1.549 eV'; $('#gapWhen').textContent = landed ? 'with ammonia on it' : 'with a clean sheet'; sensor.wake(); };
+  let tin; const sensor = new Viewer($('#sensor'), { bg: '#000', yaw: .35, tilt: 1.12, sep: 0, pad: .95, start: () => { tin = sheetOfTin(); sensor.show(tin); } }); let landed = false;
+  $('#sniff').onclick = () => { landed = !landed; if (tin) tin.want = landed ? 4.6 : 12; $('#sniff').textContent = landed ? 'Blow it away' : 'Land the ammonia'; $('#gapBar').style.setProperty('--g', landed ? '46px' : '95px'); $('#gapVal').textContent = landed ? '0.753 eV' : '1.549 eV'; $('#gapWhen').textContent = landed ? 'with ammonia on it' : 'with a clean sheet'; sensor.wake(); };
   if (location.hash === '#test') window.__v = { chip, flow, board, sensor };
 }
 }

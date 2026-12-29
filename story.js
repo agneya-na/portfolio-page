@@ -131,7 +131,7 @@ const film = async () => {
     raf = 0; if (!seen) return; const dt = now - prev; prev = now; if (vw !== host.clientWidth || vh !== host.clientHeight) size();
     p += (want - p) * (1 - Math.exp(-Math.min(dt, 60) / 130)); if (Math.abs(want - p) < .0005) p = want; words(); draw(now); host.classList.add('ready');
     // A slow graphics card gets fewer pixels, not fewer frames
-    if (dt < 1500) { slow += Math.min(dt, 200); if (++count === 24) { if (slow / 24 > 25 && scale > .55) { scale *= .8; size(); } slow = count = 0; } }
+    if (dt < 1500) { slow += Math.min(dt, 200); if (++count === 24) { if (slow / 24 > 25 && scale > .62) { scale *= .8; size(); } slow = count = 0; } }
     if (!still) raf = requestAnimationFrame(frame);
   };
   const wake = () => { if (!raf && seen) { prev = performance.now(); raf = requestAnimationFrame(frame); } };

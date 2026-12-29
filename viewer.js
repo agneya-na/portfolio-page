@@ -57,10 +57,11 @@ window.Viewer = (() => {
       const o = this.o, host = this.host;
       this.r = new THREE.WebGLRenderer({ antialias: true }); this.r.debug.checkShaderErrors = false;
       this.r.setClearColor(o.bg, 1); this.r.outputEncoding = THREE.sRGBEncoding; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = .92; this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap;
-      this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      { const g = this.r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); this.light = /Intel|SwiftShader|Mali|Adreno|Iris|UHD/.test(e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''); }
+      this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.light ? 1.25 : 2));
       host.append(this.r.domElement);
       this.scene.add(new THREE.HemisphereLight(lin('#8d86a6'), lin('#2a2026'), .32));
-      const key = this.key = new THREE.DirectionalLight(lin('#ffe2b8'), 1.45); key.position.set(9, 11, 16); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 3; this.scene.add(key, key.target);
+      const key = this.key = new THREE.DirectionalLight(lin('#ffe2b8'), 1.45); key.position.set(9, 11, 16); key.castShadow = !this.light || !!o.desk; key.shadow.mapSize.setScalar(this.light ? 1024 : 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.radius = 3; this.scene.add(key, key.target);
       const rim = this.rim = new THREE.DirectionalLight(lin('#9a8ff0'), .75); rim.position.set(-14, 5, -7); this.scene.add(rim);
       // The desk the thing stands on, fading into the page
       if (o.desk) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 20, 128, 128, 128); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#999'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
