@@ -13,23 +13,64 @@ const live = (cv, draw) => {
 };
 const FONT = '15px Archivo, Arial, sans-serif';
 
-/* ---------- heartbeat through a fourth-order 100 Hz low-pass ---------- */
+/* ---------- heartbeat through a low-pass filter you can retune ---------- */
 {
-  const FS = 4000, SPAN = 2.6, N = Math.round(FS * SPAN), raw = new Float32Array(N), out = new Float32Array(N); let head = 0, n = 0, filter = true;
+  const FS = 8000, SPAN = 2.6, N = FS * SPAN, raw = new Float32Array(N), out = new Float32Array(N), MINE = { fc: 100, order: 4 };
+  const now = { ...MINE, tone: 610, level: .55, on: true }; let head = 0, phase = 0, turn = 0, shake = 0, auto = !calm, clock = 0;
   const bump = (t, c, w, a) => a * Math.exp(-(((t - c) / w) ** 2));
-  const beat = (s) => { const t = s % .86; return bump(t, .16, .026, .13) + bump(t, .272, .009, -.13) + bump(t, .3, .011, 1) + bump(t, .33, .01, -.24) + bump(t, .53, .05, .28); };
-  const biquad = (Q) => { const w = 2 * Math.PI * 100 / FS, c = Math.cos(w), al = Math.sin(w) / (2 * Q), a0 = 1 + al, b = (1 - c) / 2 / a0, a1 = -2 * c / a0, a2 = (1 - al) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return (x) => { const y = b * (x + 2 * x1 + x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }; };
-  const A = biquad(.5412), B = biquad(1.3066);
-  const push = (k) => { const g = $('#hiss').value / 100; for (let i = 0; i < k; i++) { const s = n++ / FS; const v = beat(s) + g * (.34 * Math.sin(2 * Math.PI * 610 * s) + .26 * Math.sin(2 * Math.PI * 1130 * s + 1) + .5 * (Math.random() - .5)); raw[head] = v; out[head] = B(A(v)); head = (head + 1) % N; } };
-  push(N + 2000);
+  const beat = (t) => bump(t, .16, .026, .13) + bump(t, .272, .009, -.13) + bump(t, .3, .011, 1) + bump(t, .33, .01, -.24) + bump(t, .53, .05, .28);
+  // Each stage keeps its memory while its numbers change, so the trace never jumps
+  const stage = () => { const k = { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 }; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return { k, run: x => { const y = k.b0 * x + k.b1 * x1 + k.b2 * x2 - k.a1 * y1 - k.a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; } }; };
+  const S = [stage(), stage()], tune = () => {
+    const w = 2 * Math.PI * now.fc / FS, two = (Q) => { const c = Math.cos(w), al = Math.sin(w) / (2 * Q), a0 = 1 + al, b = (1 - c) / 2 / a0; return { b0: b, b1: 2 * b, b2: b, a1: -2 * c / a0, a2: (1 - al) / a0 }; }, t = Math.tan(w / 2), one = { b0: t / (1 + t), b1: t / (1 + t), b2: 0, a1: (t - 1) / (t + 1), a2: 0 }, none = { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
+    const set = now.order === 1 ? [one, none] : now.order === 2 ? [two(Math.SQRT1_2), none] : [two(.5412), two(1.3066)]; S.forEach((q, i) => Object.assign(q.k, set[i]));
+  };
+  const gain = (f) => now.on ? 1 / Math.sqrt(1 + (f / now.fc) ** (2 * now.order)) : 1;
+  const push = (k) => { for (let i = 0; i < k; i++) { phase += 1 / FS; if (phase > .86) phase -= .86; turn += 2 * Math.PI * now.tone / FS; if (turn > 6.2831853) turn -= 6.2831853; const v = beat(phase) + now.level * (.62 * Math.sin(turn) + .22 * (Math.random() - .5)) + shake * 1.5 * (Math.random() - .5); raw[head] = v; out[head] = S[1].run(S[0].run(v)); head = (head + 1) % N; } };
+  tune(); push(N + 2000);
   const trace = (x, buf, w, y0, amp, color, label) => {
     x.strokeStyle = color; x.lineWidth = 1.6; x.lineJoin = 'round'; x.beginPath();
     for (let c = 0; c < w; c++) { let lo = 9, hi = -9; for (let i = Math.floor(c / w * N), e = Math.max(i + 1, Math.floor((c + 1) / w * N)); i < e; i++) { const v = buf[(head + i) % N]; if (v < lo) lo = v; if (v > hi) hi = v; } x.lineTo(c, y0 - hi * amp); x.lineTo(c, y0 - lo * amp); }
     x.stroke(); x.font = FONT; const tw = x.measureText(label).width; x.fillStyle = '#000'; x.fillRect(0, y0 + 26, tw + 10, 24); x.fillStyle = color; x.fillText(label, 0, y0 + 43);
   };
-  const wake = live($('#beat'), (x, w, h, dt) => { if (!calm) push(Math.round(dt * FS)); trace(x, raw, w, h * .34, h * .2, HUE.red, 'What the sensor hears'); trace(x, filter ? out : raw, w, h * .82, h * .2, filter ? HUE.green : HUE.red, filter ? 'After the filter' : 'Filter off'); return !calm; });
-  $('#filt').onclick = () => { filter = !filter; $('#filt').setAttribute('aria-pressed', filter); $('#filt').textContent = filter ? 'Filter is on' : 'Filter is off'; wake(); };
-  $('#hiss').oninput = () => { if (calm) push(N); wake(); };
+  const wake = live($('#beat'), (x, w, h, dt) => {
+    if (!calm) { push(Math.round(dt * FS)); shake *= Math.exp(-dt * 3.5); }
+    if (auto) { clock += dt; now.tone = 210 * (4.4 ** Math.cos(clock * .55)); show(); }
+    trace(x, raw, w, h * .34, h * .2, HUE.red, 'What the sensor hears'); trace(x, now.on ? out : raw, w, h * .82, h * .2, now.on ? HUE.green : HUE.red, now.on ? 'After the filter' : 'Filter off'); return !calm;
+  });
+
+  /* what gets through at each frequency, with two markers to drag */
+  const LO = 5, HI = 2000, at = (f) => Math.log(f / LO) / Math.log(HI / LO), hz = (q) => LO * (HI / LO) ** Math.max(0, Math.min(1, q)), P = { l: 8, r: 8, t: 44, b: 30 }; let held = null, near = null;
+  const wake2 = live($('#resp'), (x, w, h) => {
+    const X = f => P.l + at(f) * (w - P.l - P.r), base = h - P.b, tall = base - P.t, Y = g => base - g * tall; x.font = '14px Archivo, Arial, sans-serif'; x.lineJoin = 'round';
+    x.fillStyle = '#e0566a26'; x.fillRect(X(LO), P.t, X(40) - X(LO), tall); x.fillStyle = '#ece7dc'; x.textAlign = 'left'; x.fillText('Heartbeat', X(LO) + 8, P.t + 20);
+    x.strokeStyle = '#ece7dc3d'; x.lineWidth = 1; x.beginPath(); x.moveTo(P.l, base + .5); x.lineTo(w - P.r, base + .5); x.stroke(); x.fillStyle = '#a49dae';
+    [[10, '10 Hz'], [100, '100 Hz'], [1000, '1 kHz']].forEach(([f, t]) => { x.fillRect(X(f), base, 1, 6); x.textAlign = f === 1000 && w < 420 ? 'right' : 'center'; x.fillText(t, X(f), base + 22); });
+    const line = () => { x.beginPath(); for (let c = 0; c <= 160; c++) x.lineTo(X(hz(c / 160)), Y(gain(hz(c / 160)))); }; line(); x.lineTo(X(HI), base); x.lineTo(X(LO), base); x.closePath(); x.fillStyle = '#3fb89030'; x.fill(); line(); x.strokeStyle = HUE.green; x.lineWidth = 2.5; x.stroke();
+    // the noise: an outline for what comes in, solid for what is left
+    const g = gain(now.tone), nx = X(now.tone), tallN = tall * (.25 + .75 * now.level); x.strokeStyle = HUE.red; x.lineWidth = 1.5; x.setLineDash([3, 4]); x.strokeRect(nx - 7, base - tallN, 14, tallN); x.setLineDash([]); x.fillStyle = HUE.red; x.fillRect(nx - 7, base - tallN * g, 14, tallN * g);
+    const knob = (px, color, text, on, y) => { x.fillStyle = color; x.beginPath(); x.arc(px, y, on ? 12 : 9, 0, 7); x.fill(); x.textAlign = px > w - 90 ? 'right' : px < 90 ? 'left' : 'center'; x.fillStyle = color; x.fillText(text, px + (px > w - 90 ? 14 : px < 90 ? -10 : 0), y - 17); };
+    if (now.on) { const cx = X(now.fc); x.strokeStyle = HUE.yellow; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx, P.t - 24); x.lineTo(cx, base); x.stroke(); knob(cx, HUE.yellow, '', held === 'fc' || near === 'fc', Y(.7071)); const end = cx > w - 80; x.textAlign = end ? 'right' : 'left'; x.fillText('Cutoff', cx + (end ? -10 : 10), P.t - 10); }
+    knob(nx, HUE.red, 'Noise', held === 'tone' || near === 'tone', base - tallN); return !calm && auto;
+  });
+
+  const say = () => { const f = Math.round(now.tone), weak = 1 / gain(now.tone), few = (v) => { const k = 10 ** (Math.floor(Math.log10(v)) - 1); return (Math.round(v / k) * k).toLocaleString('en-US', { maximumFractionDigits: 1 }); };
+    if (!now.on) return 'The filter is off, so all of the noise gets through.'; if (now.level < .02) return 'There is no noise to remove right now.';
+    const noise = f <= now.fc ? `The noise at ${f} Hz is below the cutoff, so it gets through.` : weak > 1e5 ? `At ${f} Hz, the noise comes out more than 100,000 times weaker.` : `At ${f} Hz, the noise comes out about ${few(weak)} times weaker.`;
+    return noise + (now.fc < 30 ? ' But this cutoff is so low that it flattens the heartbeat too.' : ''); };
+  let last = ''; const show = () => { const t = say(); if (t !== last) $('#filtSay').textContent = last = t; const c = $('#cut'), k = $('#tone'); c.value = at(now.fc) * 1000; k.value = at(now.tone) * 1000; c.setAttribute('aria-valuetext', `${Math.round(now.fc)} Hz`); k.setAttribute('aria-valuetext', `${Math.round(now.tone)} Hz`); $('#cutVal').textContent = `${Math.round(now.fc)} Hz`; $('#toneVal').textContent = `${Math.round(now.tone)} Hz`; $('#mine').disabled = Math.round(now.fc) === MINE.fc && now.order === MINE.order; $('#order').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.o === now.order)); };
+  const set = (o) => { if (auto && ('tone' in o || 'fc' in o || 'order' in o)) auto = false; $('#filtSay').setAttribute('aria-live', auto ? 'off' : 'polite'); Object.assign(now, o); tune(); show(); if (calm) push(N); wake(); wake2(); };
+  const snap = (f) => Math.abs(f - 100) < 4 ? 100 : f;
+  $('#cut').oninput = e => set({ fc: snap(Math.max(12, hz(e.target.value / 1000))) }); $('#tone').oninput = e => set({ tone: Math.max(12, hz(e.target.value / 1000)) }); $('#hiss').oninput = e => set({ level: e.target.value / 100 });
+  $('#order').onclick = e => { const b = e.target.closest('button'); if (b) set({ order: +b.dataset.o }); }; $('#mine').onclick = () => set({ ...MINE, on: true }) || flip();
+  const flip = () => { $('#filt').setAttribute('aria-pressed', now.on); $('#filt').textContent = now.on ? 'Filter is on' : 'Filter is off'; }; $('#filt').onclick = () => { set({ on: !now.on }); flip(); };
+  { const cv = $('#resp'), where = (e) => { const b = cv.getBoundingClientRect(), q = (e.clientX - b.left - P.l) / (b.width - P.l - P.r); return [q, now.on && Math.abs(q - at(now.fc)) < Math.abs(q - at(now.tone)) ? 'fc' : 'tone']; };
+    const move = (q) => { const f = Math.max(12, hz(q)); set(held === 'fc' ? { fc: snap(f) } : { tone: f }); };
+    cv.addEventListener('pointerdown', e => { const [q, k] = where(e); held = k; cv.setPointerCapture(e.pointerId); move(q); });
+    cv.addEventListener('pointermove', e => { const [q, k] = where(e); if (held) move(q); else if (e.pointerType !== 'touch' && k !== near) { near = k; wake2(); } });
+    ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { held = null; wake2(); })); cv.addEventListener('pointerleave', () => { near = null; wake2(); }); }
+  { const cv = $('#beat'); let px = null; cv.addEventListener('pointermove', e => { if (px) shake = Math.min(1, shake + Math.hypot(e.clientX - px[0], e.clientY - px[1]) / 900); px = [e.clientX, e.clientY]; }); cv.addEventListener('pointerleave', () => { px = null; }); cv.addEventListener('click', () => { phase = .1; }); }
+  show();
 }
 
 /* ---------- parts with memory ---------- */

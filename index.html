@@ -15,8 +15,8 @@
 <meta property="og:image:alt" content="The name Vansh Kasera above a 3D chip under an eclipse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Vansh Kasera designs analog and digital chips and builds open-source tools that verify them. Interactive 3D layouts, boards, tools, and research.">
-<script>/* Motion follows the system setting until the reader chooses */
-(() => { let v = new URLSearchParams(location.search).get('motion'); try { v = v || localStorage.getItem('motion'); } catch {} if (v ? v === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('calm'); })();</script>
+<script>/* The page moves unless the reader turns motion off */
+(() => { let v = new URLSearchParams(location.search).get('motion'); try { v = v || localStorage.getItem('motion'); } catch {} if (v === 'off') document.documentElement.classList.add('calm'); })();</script>
 <style>
 /* A void with one dying light. Gold is the light, ash is what it still reaches, and the other colours belong to things you can touch. */
 @font-face{font-family:Archivo;src:url(archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
@@ -367,10 +367,18 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
   <div class="scale" id="scale" aria-hidden="true"></div>
   <div id="circList"></div>
   <div class="panel beat">
-    <div class="sunhead"><h3>What a 100 Hz filter does for a heartbeat</h3><p>A heartbeat is slow, and most noise is fast. A low-pass filter keeps the first and drops the second. I designed one that runs on 2.4 nW.</p></div>
-    <canvas id="beat" role="img" aria-label="A noisy heartbeat signal above, and the same signal after the filter below"></canvas>
-    <div class="ctl"><div><label for="hiss">Noise</label><input type="range" id="hiss" min="0" max="100" value="55"></div><button id="filt" aria-pressed="true">Filter is on</button></div>
-    <p class="note">This is a sample heartbeat, passed through a simulated filter with the same order and cutoff as mine.</p>
+    <div class="sunhead"><h3>What a 100 Hz filter does for a heartbeat</h3><p>A heartbeat is slow, and most noise is fast. A low-pass filter keeps the first and drops the second. I designed one that runs on 2.4 nW. Drag the two markers to see what it does.</p></div>
+    <div class="sig">
+      <div><canvas id="beat" role="img" aria-label="A noisy heartbeat signal above, and the same signal after the filter below"></canvas><p class="note">Shake your pointer over the trace to add noise, or tap it to start a beat.</p></div>
+      <div><canvas id="resp" role="img" aria-label="How much of each frequency gets through. The sliders below move the cutoff and the noise."></canvas><p class="note" id="filtSay" style="min-height:3.2em"></p></div>
+    </div>
+    <div class="ctl">
+      <div><label for="cut">Cutoff <b id="cutVal"></b></label><input type="range" id="cut" min="0" max="1000"></div>
+      <div><label for="tone">Noise pitch <b id="toneVal"></b></label><input type="range" id="tone" min="0" max="1000"></div>
+      <div><label for="hiss">Noise level</label><input type="range" id="hiss" min="0" max="100" value="55"></div>
+    </div>
+    <div class="row tune"><button id="filt" aria-pressed="true">Filter is on</button><div class="row" id="order" role="group" aria-label="Filter order"><button data-o="1">First order</button><button data-o="2">Second order</button><button data-o="4">Fourth order</button></div><button id="mine">Back to my design</button></div>
+    <p class="note">This is a sample heartbeat and a simulated filter. It starts with the same order and cutoff as mine: fourth order at 100 Hz.</p>
   </div>
 </section>
 
@@ -392,8 +400,11 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 #sunTime::-webkit-slider-thumb{background:var(--yellow)}#sunTime::-moz-range-thumb{background:var(--yellow)}
 .sunhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 48px;margin-bottom:24px}
 .sunhead h3{font-size:28px}
-.beat canvas{display:block;width:100%;height:300px}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:end;margin-top:16px}
+.beat canvas{display:block;width:100%;height:300px;touch-action:pan-y}
+.sig{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px 48px}.sig .note{margin-top:10px;color:var(--smoke)}#filtSay{color:var(--bone)}#beat{cursor:pointer}#resp{cursor:ew-resize}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 40px;margin-top:16px}.ctl b{font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.tune{gap:8px 24px;margin-top:16px;align-items:center}
+#cut::-webkit-slider-thumb{background:var(--gold)}#cut::-moz-range-thumb{background:var(--gold)}#tone::-webkit-slider-thumb{background:var(--red)}#tone::-moz-range-thumb{background:var(--red)}
 .note{font-size:15px;margin-top:20px}
 #hiss::-webkit-slider-thumb{background:var(--red)}#hiss::-moz-range-thumb{background:var(--red)}
 #filt[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#000}
@@ -401,7 +412,7 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 .sun svg{display:block;width:100%;height:210px;touch-action:pan-y;cursor:crosshair;margin-bottom:12px}
 .sun svg text{fill:var(--smoke);font-size:14px}
 .sun input::-webkit-slider-thumb{background:var(--orange)}.sun input::-moz-range-thumb{background:var(--orange)}
-@media(max-width:900px){.sunhead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.sunhead,.sig,.ctl{grid-template-columns:minmax(0,1fr)}}
 .part b{display:block;font-weight:500;font-size:21px;font-stretch:112%}
 @media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.bgrid .stage{order:-1;height:min(44svh,100vw);min-height:0;top:50px;z-index:5}}
 </style>
@@ -554,17 +565,17 @@ nav a[aria-current=true]{color:var(--bone);border-color:var(--gold)}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="wires.js?v=4"></script>
-<script src="chip3d.js?v=4"></script>
-<script src="viewer.js?v=4"></script>
-<script src="void.js?v=4"></script>
-<script src="story.js?v=4"></script>
-<script src="layouts.js?v=4"></script>
-<script src="boards.js?v=4"></script>
-<script src="parts3d.js?v=4"></script>
-<script src="main.js?v=4"></script>
-<script src="bench.js?v=4"></script>
-<script src="lec-examples.js?v=4"></script>
-<script src="lec.js?v=4"></script>
+<script src="wires.js?v=5"></script>
+<script src="chip3d.js?v=5"></script>
+<script src="viewer.js?v=5"></script>
+<script src="void.js?v=5"></script>
+<script src="story.js?v=5"></script>
+<script src="layouts.js?v=5"></script>
+<script src="boards.js?v=5"></script>
+<script src="parts3d.js?v=5"></script>
+<script src="main.js?v=5"></script>
+<script src="bench.js?v=5"></script>
+<script src="lec-examples.js?v=5"></script>
+<script src="lec.js?v=5"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ My chips, boards, and research are things you can take apart in the browser. It 
 | **Layouts** | Turn five layouts in solid metal, pull their layers apart, and hide any layer |
 | **OpenLEC** | Run the whole flow on your own Verilog and UPF: power intent, isolation, retention, equivalence, estimates, and optimization |
 | **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
-| **Circuits** | Compare five designs on one power scale and filter a noisy heartbeat |
+| **Circuits** | Compare five designs on one power scale, then retune a filter and watch it clean a noisy heartbeat |
 | **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
 | **Research** | Land ammonia on a gas sensor and watch a memtranstor draw a butterfly |
 
@@ -43,7 +43,7 @@ flowchart LR
     Y --> P
 ```
 
-There is no framework and no build step. `trace.html` reads a layout picture and finds each wire in it. Where an upper layer hides a wire, it joins the visible ends. The result, `wires.js`, is what the page loads and builds in solid metal. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, starts only when you come near it, and drops its resolution on slow graphics cards. If your system asks for reduced motion, the page stands still and offers a button to play the story.
+There is no framework and no build step. `trace.html` reads a layout picture and finds each wire in it. Where an upper layer hides a wire, it joins the visible ends. The result, `wires.js`, is what the page loads and builds in solid metal. The story draws about 27,000 of these boxes with shadows, reflections, soft focus, and glow, all in one page without extra libraries. Every scene runs only while it is on screen, starts only when you come near it, and drops its resolution on slow graphics cards. A button turns all motion off, and the page remembers the choice.
 
 <details>
 <summary><b>Files</b></summary>
