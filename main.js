@@ -223,7 +223,7 @@ const boardModel = (key) => {
     const g = new THREE.Group(), by = {}; p.meshes = [];
     ((key === 'twilight' && realShape(p)) || shapeOf(p)).forEach(([c, q]) => (by[c] || (by[c] = [])).push(q));
     Object.entries(by).forEach(([c, q]) => { const o = Viewer.solid(q, Viewer.fill({ fg: c, kind: /^LED/.test(p.fp) && c !== C.steel ? 'glass' : kindOf(c), glow: c === C.red && /^LED/.test(p.fp) ? .8 : 0 })), m = o.children[0]; o.userData.color = c; m.userData.part = p; p.meshes.push(m); targets.push(m); g.add(o); m.geometry.computeBoundingBox(); tall = Math.max(tall, m.geometry.boundingBox.max.z); g.userData.h = Math.max(g.userData.h || 0, m.geometry.boundingBox.max.z); });
-    if (/^LED/.test(p.fp)) { const h = glow(); h.add(new THREE.PointLight('#ff2a35', 3, 3, 2)); h.position.set(1.27, 0, 6); h.visible = !!p.lit; g.add(h); p.halo = h; }
+    if (/^LED/.test(p.fp)) { const h = glow(); p.lamp = new THREE.PointLight('#ff2a35', p.lit ? 3 : 0, 3, 2); p.lamp.position.set(1.27, 0, 6); g.add(p.lamp); h.position.set(1.27, 0, 6); h.visible = !!p.lit; g.add(h); p.halo = h; }
     if (B.copper && p.pads) { const c = Math.cos(p.at[2] * Math.PI / 180), n = Math.sin(p.at[2] * Math.PI / 180); const b = p.pads.map(([u, v]) => new THREE.SphereGeometry(.75, 10, 6).translate(X(p.at[0] + u * c + v * n), Y(p.at[1] - u * n + v * c), -.1)); inner.add(new THREE.Mesh(Viewer.merge(b), Viewer.fill({ fg: C.solder, kind: 'metal' }))); }
     g.position.set(X(p.at[0]), Y(p.at[1]), T); g.rotation.z = p.at[2] * Math.PI / 180; ref[p.ref] = { p, g }; lifts.push([g, g.userData.h]); inner.add(g);
   });
@@ -232,7 +232,7 @@ const boardModel = (key) => {
 };
 
 /* ---------- the Twilight lamp: three printed parts, rebuilt from the dimensions in the project report ---------- */
-const lampModel = () => {
+const lampModel = (light) => {
   const S = 10 / 389, group = new THREE.Group(), mm = new THREE.Group(), targets = []; mm.scale.setScalar(S); group.add(mm);
   const slab = (w, r, hole) => { const mk = (K, w, r) => { const a = w / 2, s = new K(); s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.absarc(a - r, -a + r, r, -Math.PI / 2, 0); s.lineTo(a, a - r); s.absarc(a - r, a - r, r, 0, Math.PI / 2); s.lineTo(-a + r, a); s.absarc(-a + r, a - r, r, Math.PI / 2, Math.PI); s.lineTo(-a, -a + r); s.absarc(-a + r, -a + r, r, Math.PI, Math.PI * 1.5); return s; }; const s = mk(THREE.Shape, w, r); if (hole) s.holes = [mk(THREE.Path, hole, r - 2)]; return s; };
   const up = (s, h, z = 0) => new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 10 }).translate(0, 0, z);
@@ -250,11 +250,12 @@ const lampModel = () => {
   const arm = piece('Curved holder', '151.5 × 63 × 176.8 mm. Its sleeve carries the bulb.', [[W, [place(new THREE.TubeGeometry(path, 70, 9.2, 20)), place(lathe([[0, 0], [15, 0], [15, 28], [13, 34], [9.4, 44]])), hang([[9.4, 124], [12, 117], [20, 109], [24.5, 101], [25, 84], [27, 66], [31.5, 47], [30, 47], [25.500, 66], [23, 95], [0, 97]])], K]]);
   const bulb = piece('Bulb', 'An ordinary LED bulb, switched by the relay.', [[W, [hang([[0, 88], [14, 88], [14, 32], [17, 30], [17, 21], [13, 19], [0, 19]])], K], [W, [hang([[13, 19], [16, 9], [26, -13], [30, -31], [28.5, -44], [20, -57], [10, -61], [0, -62]])], K]]);
   const c = new THREE.Vector3(105, 0, -26).applyAxisAngle(new THREE.Vector3(0, 0, 1), turn), halo = glow('#ffb347', .8); halo.scale.set(300, 300, 1); halo.position.set(c.x + sx, c.y + sy, c.z); bulb.add(halo);
-  const lamp = new THREE.PointLight('#ffb765', 0, 26, 1.7); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.004; lamp.shadow.radius = 4; lamp.position.copy(halo.position); bulb.add(lamp);
+  const lamp = new THREE.PointLight('#ffb765', 0, 26, 1.7); lamp.castShadow = !light; // six more pictures of the scene for every frame, too much for a small graphics chip
+  lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.004; lamp.shadow.radius = 4; lamp.position.copy(halo.position); bulb.add(lamp);
   const glass = targets[targets.length - 1]; glass.castShadow = false; // the bulb must not shade its own light
   return { group, targets, ref: {}, x: 69 * S, y: 69 * S, height: q => (389 + q * 190) * S, wide: 9,
     lit: v => { halo.visible = v; lamp.intensity = v ? 5.5 : 0; Viewer.tint(glass.material, v ? '#ffcf86' : '#f2efe8', v ? 1.5 : 0, '#ffa23c'); },
-    spread: q => { pcb.position.z = 10.2 + q * 70; lid.position.z = 42 + q * 130; arm.position.z = bulb.position.z = 212 + q * 190; } };
+    spread: q => { pcb.visible = q > .01; pcb.position.z = 10.2 + q * 70; lid.position.z = 42 + q * 130; arm.position.z = bulb.position.z = 212 + q * 190; } };
 };
 
 /* ---------- tin disulfide sheet ---------- */
@@ -330,13 +331,13 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
   const tape = () => { $('#tape').textContent = textOut + (code ? ' ' + code.replace(/\./g, '•').replace(/-/g, '–') : '') || 'Press briefly for a dot, or hold for a dash'; $('#tape').style.fontSize = textOut || code ? '' : '16px'; };
   const press = (sound = true) => {
     if (down || which !== 'cpo') return; down = true; t0 = performance.now(); clearTimeout(quiet); $('#key').classList.add('down');
-    const { ref } = board.model, L = ref.LED1; L.p.halo.visible = true; Viewer.tint(L.p.meshes[0].material, C.red, .8);
+    const { ref } = board.model, L = ref.LED1; L.p.halo.visible = true; L.p.lamp.intensity = 3; Viewer.tint(L.p.meshes[0].material, C.red, .8);
     ref.S1.g.children[1].position.z = -1.6; board.wake();
     if (sound) try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); osc = audio.createOscillator(); const g = audio.createGain(); g.gain.value = .035; osc.type = 'square'; osc.frequency.value = 2300; osc.connect(g).connect(audio.destination); osc.start(); } catch {}
   };
   const lift = () => {
     if (!down) return; down = false; $('#key').classList.remove('down'); if (osc) { osc.stop(); osc = null; }
-    const ref = board.model ? board.model.ref : {}, L = ref.LED1; if (L) { L.p.halo.visible = false; Viewer.tint(L.p.meshes[0].material, C.dull); ref.S1.g.children[1].position.z = 0; } board.wake();
+    const ref = board.model ? board.model.ref : {}, L = ref.LED1; if (L) { L.p.halo.visible = false; L.p.lamp.intensity = 0; Viewer.tint(L.p.meshes[0].material, C.dull); ref.S1.g.children[1].position.z = 0; } board.wake();
     code += performance.now() - t0 < 220 ? '.' : '-'; tape();
     quiet = setTimeout(() => { textOut = (textOut + (MORSE[code] || '?')).slice(-14); code = ''; tape(); }, 650);
   };
@@ -345,7 +346,7 @@ if (!window.THREE || !document.createElement('canvas').getContext('webgl')) {
     onPoint: (p, tap) => { if (tap) keep = p; say(p || keep); $('#board').style.cursor = p ? 'pointer' : ''; } });
   const shade = night.tell = () => { if (board.model && board.model.lit) { board.model.lit(night.on); } const dim = which === 'lamp' && night.on; board.room(dim ? .1 : 1); };
   const pickBoard = (k) => {
-    clearTimeout(auto); lift(); on = keep = null; which = k; board.show(k === 'lamp' ? lampModel() : boardModel(k)); board.sep = 0; $('#boardSep').value = 0; $('#sepText').textContent = k === 'lamp' ? 'Take the lamp apart' : 'Lift the parts'; $('#sunBox').hidden = k !== 'lamp'; $('#flip').hidden = k === 'lamp'; $('#credit').hidden = k === 'cpo'; shade(); const [, t, repo, [y, q]] = BOARD[k]; $('#boardText').textContent = t; $('#boardLink').hidden = !repo; $('#morse').hidden = k !== 'cpo';
+    clearTimeout(auto); lift(); on = keep = null; which = k; board.show(k === 'lamp' ? lampModel(board.light) : boardModel(k)); board.sep = 0; $('#boardSep').value = 0; $('#sepText').textContent = k === 'lamp' ? 'Take the lamp apart' : 'Lift the parts'; $('#sunBox').hidden = k !== 'lamp'; $('#flip').hidden = k === 'lamp'; $('#credit').hidden = k === 'cpo'; shade(); const [, t, repo, [y, q]] = BOARD[k]; $('#boardText').textContent = t; $('#boardLink').hidden = !repo; $('#morse').hidden = k !== 'cpo';
     Object.assign(board, { yaw: y, tilt: q, flip: 0, want: false }); $('#flip').textContent = 'Turn it over'; pressed($('#boardPick'), b => b.dataset.k === k); on = 0; $('#part').innerHTML = ''; on = undefined; say(null);
   };
   $('#boardPick').innerHTML = Object.entries(BOARD).map(([k, [n]]) => `<button data-k="${k}">${n}</button>`).join('');
