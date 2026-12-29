@@ -16,7 +16,7 @@ const FONT = '15px Archivo, Arial, sans-serif';
 /* ---------- heartbeat through a low-pass filter you can retune ---------- */
 {
   const FS = 8000, SPAN = 2.6, N = FS * SPAN, raw = new Float32Array(N), out = new Float32Array(N), MINE = { fc: 100, order: 4 };
-  const now = { ...MINE, tone: 610, level: .55, on: true }; let head = 0, phase = 0, turn = 0, shake = 0, auto = !calm, clock = 0;
+  const now = { ...MINE, tone: 610, level: .55, on: true }; let head = 0, phase = 0, turn = 0, shake = 0, auto = !calm, clock = 0, tick = 0;
   const bump = (t, c, w, a) => a * Math.exp(-(((t - c) / w) ** 2));
   const beat = (t) => bump(t, .16, .026, .13) + bump(t, .272, .009, -.13) + bump(t, .3, .011, 1) + bump(t, .33, .01, -.24) + bump(t, .53, .05, .28);
   // Each stage keeps its memory while its numbers change, so the trace never jumps
@@ -29,13 +29,15 @@ const FONT = '15px Archivo, Arial, sans-serif';
   const push = (k) => { for (let i = 0; i < k; i++) { phase += 1 / FS; if (phase > .86) phase -= .86; turn += 2 * Math.PI * now.tone / FS; if (turn > 6.2831853) turn -= 6.2831853; const v = beat(phase) + now.level * (.62 * Math.sin(turn) + .22 * (Math.random() - .5)) + shake * 1.5 * (Math.random() - .5); raw[head] = v; out[head] = S[1].run(S[0].run(v)); head = (head + 1) % N; } };
   tune(); push(N + 2000);
   const trace = (x, buf, w, y0, amp, color, label) => {
-    x.strokeStyle = color; x.lineWidth = 1.6; x.lineJoin = 'round'; x.beginPath();
-    for (let c = 0; c < w; c++) { let lo = 9, hi = -9; for (let i = Math.floor(c / w * N), e = Math.max(i + 1, Math.floor((c + 1) / w * N)); i < e; i++) { const v = buf[(head + i) % N]; if (v < lo) lo = v; if (v > hi) hi = v; } x.lineTo(c, y0 - hi * amp); x.lineTo(c, y0 - lo * amp); }
-    x.stroke(); x.font = FONT; const tw = x.measureText(label).width; x.fillStyle = '#000'; x.fillRect(0, y0 + 26, tw + 10, 24); x.fillStyle = color; x.fillText(label, 0, y0 + 43);
+    // One filled outline from the highest to the lowest value in each column. A stroked zigzag takes many times longer to paint.
+    const M = Math.floor(w), low = trace.low || (trace.low = new Float32Array(4096)); x.fillStyle = color; x.beginPath(); let i = 0, j = head;
+    for (let c = 0; c < M; c++) { let lo = 9, hi = -9; const e = Math.floor((c + 1) / M * N); for (; i < e; i++) { const v = buf[j]; if (v < lo) lo = v; if (v > hi) hi = v; if (++j === N) j = 0; } low[c] = y0 - lo * amp + .9; x.lineTo(c, y0 - hi * amp - .9); }
+    for (let c = M - 1; c >= 0; c--) x.lineTo(c, low[c]);
+    x.fill(); x.font = FONT; const tw = x.measureText(label).width; x.fillStyle = '#000'; x.fillRect(0, y0 + 26, tw + 10, 24); x.fillStyle = color; x.fillText(label, 0, y0 + 43);
   };
   const wake = live($('#beat'), (x, w, h, dt) => {
     if (!calm) { push(Math.round(dt * FS)); shake *= Math.exp(-dt * 3.5); }
-    if (auto) { clock += dt; now.tone = 210 * (4.4 ** Math.cos(clock * .55)); show(); }
+    if (auto) { clock += dt; now.tone = 210 * (4.4 ** Math.cos(clock * .55)); if ((tick += dt) > .12) { tick = 0; show(); } }
     trace(x, raw, w, h * .34, h * .2, HUE.red, 'What the sensor hears'); trace(x, now.on ? out : raw, w, h * .82, h * .2, now.on ? HUE.green : HUE.red, now.on ? 'After the filter' : 'Filter off'); return !calm;
   });
 
