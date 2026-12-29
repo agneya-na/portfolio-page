@@ -18,7 +18,7 @@ My chips, boards, and research are things you can take apart in the browser. It 
 | **Layouts** | Turn five layouts in solid metal, pull their layers apart, and hide any layer |
 | **OpenLEC** | Run the whole flow on your own Verilog and UPF: power intent, isolation, retention, equivalence, estimates, and optimization |
 | **Build a chip** | Step a 4-bit ALU from Verilog to signoff, then flip bits in a working 16-bit ALU |
-| **Circuits** | Compare five designs on one power scale, then retune a filter and watch it clean a noisy heartbeat |
+| **Circuits** | Compare five designs on one power scale |
 | **Boards** | Pick a day and time and see whether the Twilight lamp is on, or key Morse code |
 | **Research** | Land ammonia on a gas sensor and watch a memtranstor draw a butterfly |
 
@@ -59,7 +59,7 @@ There is no framework and no build step. `trace.html` reads a layout picture and
 | `story.js` | The scroll-driven opening |
 | `void.js` | The eclipse and the smoke between sections |
 | `main.js` | Chips, boards, the lamp, the ALU, and the gas sensor |
-| `bench.js` | The heartbeat filter and the memory elements |
+| `bench.js` | The memory elements |
 | `lec.js`, `lec-worker.js` | The editors and stages, and the worker that runs OpenLEC |
 | `lec-examples.js` | The designs, netlists, and power intent behind the examples |
 | `openlec-0.2.2-py3-none-any.whl` | OpenLEC 0.2.2, built from its `main` branch |

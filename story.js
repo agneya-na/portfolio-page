@@ -99,7 +99,7 @@ const film = async () => {
       for(int i=1;i<${taps};i++){ float f=float(i), q=sqrt(f/${taps}.), an=f*2.39996+rot; vec2 o=vec2(cos(an),sin(an))*q; vec4 k=texture2D(a,v+o*px*${light ? '10.' : '15.'}*max(c,.35)); float kc=coc(k.a), use=k.a>s.a?c:kc; use=smoothstep(q*max(c,.35)-.12,q*max(c,.35)+.06,use); sum+=min(k.rgb,vec3(30.))*use; w+=use; }
       vec3 x=sum/w; x=mix(x,texture2D(g,v).rgb/5.2,.17); vec2 z=v-.5; x*=1.-dot(z,z)*.95; x*=mix(1.,smoothstep(-.16,.60,v.x+(v.y-.4)*.12),shade); x*=mix(1.,smoothstep(.08,.62,v.y)*.9+.1,low); x=aces(x*expo); x=pow(x,vec3(1./2.2)); x+=(r(gl_FragCoord.xy+fract(t)*91.)-.5)*.028; gl_FragColor=vec4(x,1.); }`, { a: tex(), g: tex(), px: vec(), focus: { value: .1 }, open: { value: 1 }, t: U.t, expo: { value: 1 }, shade: { value: small ? 0 : 1 }, low: { value: 0 } });
   const run = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(flat, eye); };
-  if (light) RT.samples = 2; let scale = Math.min(devicePixelRatio || 1, small ? 1.4 : light ? 1 : 1.6), vw = 0, vh = 0;
+  if (light) RT.samples = 2; let scale = Math.min(devicePixelRatio || 1, small ? 1.2 : light ? .62 : 1.6), vw = 0, vh = 0;
   const size = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; vw = w; vh = h; R.setPixelRatio(scale); R.setSize(w, h, false); const a = Math.round(w * scale), b = Math.round(h * scale); RT.setSize(a, b); for (let i = 0; i < N; i++) { const q = 2 << i; dn[i].setSize(Math.max(2, a / q | 0), Math.max(2, b / q | 0)); up[i].setSize(Math.max(2, a / q | 0), Math.max(2, b / q | 0)); } cam.aspect = w / h; cam.fov = w < h ? 50 : 36; cam.updateProjectionMatrix(); };
 
   /* camera: where it stands, what it looks at, how wide the lens is open */
@@ -126,12 +126,12 @@ const film = async () => {
     for (let j = N - 2; j >= 0; j--) { UP.uniforms.a.value = src.texture; UP.uniforms.b.value = dn[j].texture; UP.uniforms.px.value.set(1 / src.width, 1 / src.height); run(UP, up[j]); src = up[j]; }
     const L = LENS.uniforms; L.a.value = RT.texture; L.g.value = src.texture; L.px.value.set(1 / vw, 1 / vh); const clear = p > 1.2 && p < 2.6 ? mix(far, cam.position.distanceTo(sp), Math.min(ease(1.2, 1.6, p), 1 - ease(2.3, 2.6, p))) : far; L.focus.value = clear / 1000; L.open.value = open; const night = 1 - .62 * ease(.3, .95, p) * (1 - ease(1.25, 2, p)); sun.intensity = 1.05 * night; L.expo.value = mix(.86, 1.02, U.dawn.value) * (.55 + .45 * night); L.low.value = vw < 700 ? ease(.3, .7, p) : 0; run(LENS, null);
   };
-  let raf = 0, seen = false, prev = 0, slow = 0, count = 0;
+  let raf = 0, seen = false, prev = 0, slow = 0, count = 0, down = false, odd = false, good = 0; const most = Math.min(devicePixelRatio || 1, light ? 1 : 1.6);
   const frame = (now) => {
     raf = 0; if (!seen) return; const dt = now - prev; prev = now; if (vw !== host.clientWidth || vh !== host.clientHeight) size();
-    p += (want - p) * (1 - Math.exp(-Math.min(dt, 60) / 130)); if (Math.abs(want - p) < .0005) p = want; words(); draw(now); host.classList.add('ready');
+    p += (want - p) * (1 - Math.exp(-Math.min(dt, 60) / 130)); if (Math.abs(want - p) < .0005) p = want; words(); odd = !odd; if (!light || odd || Math.abs(want - p) > .001) draw(now); host.classList.add('ready'); // at rest, a small chip draws every other frame
     // A slow graphics card gets fewer pixels, not fewer frames
-    if (dt < 1500) { slow += Math.min(dt, 200); if (++count === 24) { if (slow / 24 > 25 && scale > .62) { scale *= .8; size(); } slow = count = 0; } }
+    if (dt < 1500) { slow += Math.min(dt, 200); if (++count === 24) { const ms = slow / 24; if (ms > 27 && scale > .5) { scale *= .8; down = true; size(); } else if (ms > 17.6) good = 0; else if (!down && scale < most - .05 && ++good === 4) { good = 0; scale = Math.min(most, scale * 1.25); size(); } slow = count = 0; } }
     if (!still) raf = requestAnimationFrame(frame);
   };
   const wake = () => { if (!raf && seen) { prev = performance.now(); raf = requestAnimationFrame(frame); } };

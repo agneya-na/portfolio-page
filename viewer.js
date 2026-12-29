@@ -101,9 +101,11 @@ window.Viewer = (() => {
       const up = Y * ct + H / 2 * st, near = Y * st + H / 2 * ct;
       const d = Math.max(X / (tan * this.cam.aspect), up / tan) * (this.o.pad || 1.08) + near * .75;
       this.cam.position.set(0, 0, d); this.cam.near = Math.max(.1, d - near * 3 - 2); this.cam.far = d + near * 4 + 2; this.cam.updateProjectionMatrix();
+      // While it only sways, a small graphics chip draws every other frame
+      this.odd = !this.odd; if (this.light && this.odd && this.idle && !this.to.to && this.drawn === m) { this.wake(); return; } this.drawn = m;
       this.r.render(this.scene, this.cam);
       // On a slow graphics card, give up shadows first and sharpness second
-      const ms = now - (this.was || 0); this.was = now; if (ms < 200) { this.sum = (this.sum || 0) + ms; if ((this.n = (this.n || 0) + 1) === 45) { if (this.sum / 45 > 30) { if (this.key.castShadow) this.key.castShadow = false; else if (this.r.getPixelRatio() > 1) { this.r.setPixelRatio(1); this.size(); } } this.sum = this.n = 0; } }
+      const ms = now - (this.was || 0); this.was = now; if (ms < 200) { this.sum = (this.sum || 0) + ms; if ((this.n = (this.n || 0) + 1) === 45) { if (this.sum / 45 > (this.light ? 48 : 30)) { if (this.key.castShadow) this.key.castShadow = false; else if (this.r.getPixelRatio() > 1) { this.r.setPixelRatio(1); this.size(); } } this.sum = this.n = 0; } }
       if (more) this.wake();
     }
   }
